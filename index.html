@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>おしベル 公式サイト（試作）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root {
+        --bg: #f6f1e4;
+        --bg-soft: #efe7d3;
+        --surface: #fffcf3;
+        --ink: #2c261e;
+        --ink-soft: #584c3d;
+        --ink-faint: #8d7f6a;
+        --line: #ded2ba;
+        --green: #b81f5a;
+        --green-deep: #8a1443;
+        --green-bright: #d6336c;
+        --amber: #b57a14;
+        --amber-soft: #f3e3bd;
+        --red: #c22e24;
+        --panel: #262019;
+        --panel-ink: #f3ecdd;
+        --panel-dim: #b3a78f;
+        --shadow: 0 10px 30px rgba(58, 46, 28, .13);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17140f;
+          --bg-soft: #201c16;
+          --surface: #26221b;
+          --ink: #f0ead9;
+          --ink-soft: #cdc2ab;
+          --ink-faint: #9c9078;
+          --line: #423a2e;
+          --green: #f191b6;
+          --green-deep: #571231;
+          --green-bright: #e86a9c;
+          --amber: #e0aa4a;
+          --amber-soft: #3d341f;
+          --red: #e0786c;
+          --panel: #100e0b;
+          --panel-ink: #f3ecdd;
+          --panel-dim: #a89a80;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+        font-size: 16px;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+      h1, h2, h3 { font-family: "M PLUS 1p", "Zen Kaku Gothic New", sans-serif; line-height: 1.35; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        border-bottom: 1px solid var(--line);
+        background: var(--bg);
+      }
+      .topbar-in {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 10px 0; flex-wrap: wrap;
+      }
+      .topbar .brand { font-family: "M PLUS 1p", sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; }
+      .topbar .brand span { color: var(--green-bright); }
+      .topbar nav { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+      .topbar nav a {
+        color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 500;
+        padding: 6px 10px; min-height: 32px; display: inline-flex; align-items: center; border-radius: 6px;
+      }
+      .topbar nav a:hover { color: var(--green); background: var(--bg-soft); }
+
+      /* ---------- access counter (retro) ---------- */
+      .counter-zone {
+        background: #0a0c0a;
+        border-bottom: 3px double #3c4438;
+        padding: 14px 0 12px;
+        text-align: center;
+      }
+      .counter-label {
+        color: #c9cfc0; font-size: 13px; letter-spacing: .14em; margin: 0 0 8px;
+        font-family: "M PLUS 1p", sans-serif; font-weight: 500;
+      }
+      .counter-label b { color: #ffd968; font-weight: 700; }
+      .odometer {
+        display: inline-flex; gap: 3px; padding: 6px 8px;
+        background: linear-gradient(180deg, #2a2e2a, #101210 55%, #1c1f1c);
+        border: 1px solid #4a5049; border-radius: 6px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -8px 14px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.5);
+      }
+      .odometer .digit {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 600; font-size: 26px; line-height: 1.25;
+        width: 30px; text-align: center;
+        color: #8dff9a;
+        background: linear-gradient(180deg, #050605 0%, #141614 48%, #000000 52%, #101210 100%);
+        border: 1px solid #333833; border-radius: 3px;
+        text-shadow: 0 0 6px rgba(90, 255, 130, .55);
+        position: relative;
+      }
+      .odometer .digit.silver { color: #d7dce2; text-shadow: 0 0 6px rgba(210, 220, 230, .35); }
+      .counter-note { color: #6d7568; font-size: 11px; margin: 8px 0 0; letter-spacing: .04em; }
+      .counter-kiriban { color: #8a927f; font-size: 11.5px; margin: 2px 0 0; }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 52px 0 8px; }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
+      .ver-chip {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600;
+        color: var(--green); border: 1.5px solid var(--green); border-radius: 999px; padding: 3px 12px;
+        letter-spacing: .06em;
+      }
+      .ver-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); }
+      .hero h1 {
+        font-size: clamp(56px, 11vw, 96px); font-weight: 800; margin: 14px 0 4px;
+        letter-spacing: .02em; color: var(--ink);
+      }
+      .hero h1 .bell { color: var(--green-bright); }
+      .hero .subtitle {
+        font-family: "M PLUS 1p", sans-serif; font-weight: 700;
+        font-size: clamp(16px, 3.4vw, 21px); color: var(--ink-soft); margin: 0 0 18px; line-height: 1.6;
+      }
+      .hero .lead { color: var(--ink-soft); margin: 0 0 26px; max-width: 34em; }
+      .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .btn-dl {
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--green); color: #fff; text-decoration: none;
+        font-family: "M PLUS 1p", sans-serif; font-weight: 700; font-size: 16.5px;
+        padding: 12px 26px; border-radius: 8px; min-height: 48px;
+        box-shadow: 0 4px 0 var(--green-deep);
+      }
+      .btn-dl:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-deep); }
+      .btn-dl svg { flex: none; }
+      .btn-sub {
+        display: inline-flex; align-items: center; color: var(--green); font-weight: 700; text-decoration: none;
+        padding: 10px 14px; min-height: 44px; border-radius: 8px; font-size: 15px;
+      }
+      .btn-sub:hover { background: var(--bg-soft); }
+      .hero-meta { margin-top: 16px; font-size: 13px; color: var(--ink-faint); }
+      .hero-img {
+        border-radius: 10px; overflow: hidden; box-shadow: var(--shadow);
+        border: 1px solid var(--line); background: var(--surface);
+      }
+      .hero-img img { display: block; width: 100%; height: auto; }
+      .hero-img figcaption { font-size: 12.5px; color: var(--ink-faint); padding: 8px 14px; background: var(--surface); }
+      .photo-band {
+        margin: 24px 0 0; border-radius: 10px; overflow: hidden;
+        border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface);
+      }
+      .photo-band img { display: block; width: 100%; height: auto; }
+      .photo-band figcaption { font-size: 12.5px; color: var(--ink-faint); padding: 8px 14px; background: var(--surface); }
+
+      /* ---------- demo switch ---------- */
+      .demo {
+        margin: 44px 0 0; background: var(--panel); color: var(--panel-ink);
+        border-radius: 12px; padding: 26px 28px;
+        display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center;
+        box-shadow: var(--shadow);
+      }
+      .demo .demo-title { font-family: "M PLUS 1p", sans-serif; font-weight: 700; font-size: 17px; margin: 0 0 4px; }
+      .demo .demo-text { margin: 0; font-size: 13.5px; color: var(--panel-dim); line-height: 1.7; max-width: 30em; }
+      .demo-lamp { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .lamp {
+        width: 22px; height: 22px; border-radius: 50%;
+        background: #3a3f38; border: 2px solid #565d54;
+        transition: background .15s, box-shadow .15s;
+      }
+      .lamp.on { background: #ffb62e; box-shadow: 0 0 16px 4px rgba(255, 182, 46, .55); border-color: #ffd968; }
+      .lamp-label { font-size: 11px; color: var(--panel-dim); letter-spacing: .12em; font-family: "IBM Plex Mono", monospace; }
+      .demo-status { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--panel-dim); min-width: 7em; }
+      .demo-status.playing { color: #ffb62e; }
+      .demo-controls { margin-top: 14px; display: grid; gap: 10px; max-width: 32em; }
+      .demo-group { display: flex; gap: 6px; }
+      .group-btn {
+        flex: 1; cursor: pointer; min-height: 38px; padding: 6px 10px;
+        background: #2b302a; color: var(--panel-dim); border: 1.5px solid #4a5049; border-radius: 7px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13.5px; font-weight: 600; letter-spacing: .06em;
+      }
+      .group-btn[aria-pressed="true"] { background: var(--green-bright); border-color: var(--green-bright); color: #fff; }
+      .group-btn:focus-visible, .track-select:focus-visible { outline: 3px solid #ffd968; outline-offset: 2px; }
+      .track-select {
+        width: 100%; min-height: 42px; padding: 8px 12px; cursor: pointer;
+        background: #12140f; color: var(--panel-ink); border: 1.5px solid #4a5049; border-radius: 7px;
+        font-family: "IBM Plex Mono", monospace; font-size: 15px; font-weight: 600;
+      }
+      .demo-source { font-size: 11.5px; color: var(--panel-dim); margin: 10px 0 0; line-height: 1.6; }
+      .demo-source a { color: var(--panel-dim); text-decoration: underline; text-underline-offset: 3px; }
+      .demo-source a:hover { color: var(--panel-ink); }
+      .push-btn {
+        width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer;
+        background: radial-gradient(circle at 34% 30%, #e0655a, #b3372c 58%, #8e2a21);
+        box-shadow: 0 7px 0 #6f1f18, 0 12px 22px rgba(0,0,0,.45), inset 0 2px 5px rgba(255,255,255,.4);
+        color: #fff; font-family: "M PLUS 1p", sans-serif; font-weight: 800; font-size: 17px;
+        letter-spacing: .1em; padding: 0;
+      }
+      .push-btn:active, .push-btn.pressed { transform: translateY(5px); box-shadow: 0 2px 0 #6f1f18, 0 6px 12px rgba(0,0,0,.4), inset 0 2px 5px rgba(255,255,255,.35); }
+      .push-btn:focus-visible { outline: 3px solid #ffd968; outline-offset: 4px; }
+
+      /* ---------- sections ---------- */
+      section.block { padding: 56px 0 4px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 2.5px solid var(--ink); padding-bottom: 8px; margin-bottom: 24px; }
+      .sec-head .no { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; color: var(--green-bright); letter-spacing: .08em; }
+      .sec-head h2 { font-size: clamp(22px, 4.6vw, 29px); font-weight: 800; margin: 0; }
+      .sec-head .en { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-faint); letter-spacing: .14em; text-transform: uppercase; }
+      .prose p { margin: 0 0 14px; color: var(--ink-soft); max-width: 46em; }
+      .prose p b, .prose li b { color: var(--ink); }
+      .callout {
+        background: var(--amber-soft); border-radius: 8px; padding: 14px 18px;
+        font-size: 14.5px; color: var(--ink); margin: 18px 0;
+      }
+      .callout b { color: var(--amber); }
+
+      .feat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .feat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px;
+      }
+      .feat h3 { font-size: 17.5px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+      .feat h3 .tag {
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; letter-spacing: .05em;
+        background: var(--green); color: #fff; border-radius: 4px; padding: 2px 8px; flex: none;
+      }
+      .feat h3 .tag.amber { background: var(--amber); }
+      .feat p { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+      .feat.wide { grid-column: 1 / -1; }
+
+      table.spec { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--surface); }
+      table.spec caption { text-align: left; font-size: 13px; color: var(--ink-faint); padding: 0 0 8px; }
+      table.spec th, table.spec td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; vertical-align: top; }
+      table.spec th { background: var(--bg-soft); font-family: "M PLUS 1p", sans-serif; font-weight: 700; white-space: nowrap; width: 11em; }
+      table.spec td { color: var(--ink-soft); }
+      table.spec td b { color: var(--ink); }
+      .table-scroll { overflow-x: auto; border-radius: 8px; }
+
+      ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      ol.steps li {
+        counter-increment: step; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 10px; padding: 18px 18px 14px; font-size: 14px; color: var(--ink-soft);
+      }
+      ol.steps li::before {
+        content: "STEP " counter(step);
+        display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600;
+        letter-spacing: .1em; color: var(--green-bright); margin-bottom: 6px;
+      }
+      ol.steps li b { display: block; font-family: "M PLUS 1p", sans-serif; font-size: 15.5px; color: var(--ink); margin-bottom: 4px; }
+
+      .dl-box {
+        background: var(--panel); color: var(--panel-ink); border-radius: 12px; padding: 30px 32px;
+        display: flex; flex-wrap: wrap; gap: 20px 34px; align-items: center; justify-content: space-between;
+        box-shadow: var(--shadow);
+      }
+      .dl-box .fname { font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 600; }
+      .dl-box .fmeta { font-size: 13px; color: var(--panel-dim); margin-top: 2px; }
+      .dl-box .btn-dl { background: var(--green-bright); box-shadow: 0 4px 0 var(--green-deep); }
+      .history { margin: 22px 0 0; padding: 0; list-style: none; }
+      .history li { display: flex; gap: 16px; padding: 10px 2px; border-bottom: 1px dashed var(--line); font-size: 14.5px; color: var(--ink-soft); flex-wrap: wrap; }
+      .history .date { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; color: var(--ink); font-weight: 600; flex: none; }
+      .history .ver { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; background: var(--green); color: #fff; border-radius: 4px; padding: 1px 8px; height: fit-content; }
+
+      ul.license { margin: 0; padding-left: 1.3em; color: var(--ink-soft); }
+      ul.license li { margin-bottom: 8px; }
+      ul.license li b { color: var(--ink); }
+      .warn {
+        border: 1.5px solid var(--red); border-radius: 8px; padding: 14px 18px; margin-top: 18px;
+        font-size: 14.5px; color: var(--ink);
+      }
+      .warn b { color: var(--red); }
+
+      .urabanashi {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px;
+      }
+      .urabanashi p { margin: 0 0 12px; color: var(--ink-soft); }
+      .urabanashi p:last-child { margin-bottom: 0; }
+      .urabanashi .strike { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+
+      /* ---------- scroll reveal ---------- */
+      .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+      .reveal.in { opacity: 1; transform: none; }
+
+      /* ---------- switch type cards ---------- */
+      .sw-shape {
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; letter-spacing: .05em;
+        background: var(--bg-soft); color: var(--ink-soft); border: 1px solid var(--line);
+        border-radius: 4px; padding: 2px 8px; flex: none;
+      }
+
+      /* ---------- hardware checklist ---------- */
+      ul.check { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+      ul.check li {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+        padding: 12px 16px 12px 44px; position: relative; font-size: 14.5px; color: var(--ink-soft);
+      }
+      ul.check li::before {
+        content: ""; position: absolute; left: 16px; top: 20px;
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--green-bright); box-shadow: 0 0 0 3px var(--bg-soft);
+      }
+      ul.check li b { color: var(--ink); }
+
+      /* ---------- FAQ ---------- */
+      .faq-list { display: grid; gap: 10px; }
+      .faq-list details {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 20px;
+      }
+      .faq-list summary {
+        cursor: pointer; font-family: "M PLUS 1p", sans-serif; font-weight: 700; font-size: 15.5px;
+        padding: 10px 0; display: flex; align-items: center; gap: 10px; list-style: none;
+      }
+      .faq-list summary::-webkit-details-marker { display: none; }
+      .faq-list summary::before {
+        content: "Q"; flex: none; font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600;
+        background: var(--green); color: #fff; border-radius: 4px; padding: 2px 8px;
+      }
+      .faq-list summary::after { content: "＋"; margin-left: auto; color: var(--green-bright); font-weight: 700; }
+      .faq-list details[open ] summary::after { content: "－"; }
+      .faq-list details p { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-soft); }
+      .faq-list details p b { color: var(--ink); }
+      .faq-list summary:focus-visible { outline: 3px solid var(--green-bright); outline-offset: 2px; border-radius: 4px; }
+
+      footer { margin-top: 64px; border-top: 1px solid var(--line); background: var(--bg-soft); }
+      .foot-in { padding: 30px 0 36px; display: grid; gap: 8px; }
+      .foot-in .rights { font-family: "M PLUS 1p", sans-serif; font-weight: 700; font-size: 15px; }
+      .foot-in .rights-sub { font-size: 13px; color: var(--ink-soft); }
+      .foot-in .contact { font-size: 14px; color: var(--ink-soft); }
+      .foot-in .contact a { color: var(--green); font-weight: 700; text-decoration: none; padding: 4px 2px; display: inline-block; min-height: 32px; }
+      .foot-in .fineprint { font-size: 12px; color: var(--ink-faint); margin-top: 10px; }
+
+      @media (max-width: 820px) {
+        .hero { padding-top: 36px; }
+        .hero-grid { grid-template-columns: 1fr; gap: 26px; }
+        .feat-list { grid-template-columns: 1fr; }
+        ol.steps { grid-template-columns: 1fr 1fr; }
+        .demo { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 24px 20px; }
+        .demo .demo-text { max-width: none; }
+        .demo > div { width: 100%; }
+        .demo-controls { max-width: none; text-align: left; }
+        .demo-status { text-align: center; }
+        table.spec th { width: 8.5em; white-space: normal; }
+      }
+      @media (max-width: 480px) {
+        ol.steps { grid-template-columns: 1fr; }
+        .odometer .digit { font-size: 21px; width: 24px; }
+        .dl-box { padding: 24px 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="wrap topbar-in">
+        <div class="brand">おし<span>ベル</span> 公式サイト</div>
+        <nav aria-label="ページ内メニュー">
+          <a href="#about">これは何？</a>
+          <a href="#features">特長</a>
+          <a href="#switches">スイッチ紹介</a>
+          <a href="#hardware">実機接続</a>
+          <a href="#howto">使い方</a>
+          <a href="#download">ダウンロード</a>
+          <a href="#faq">FAQ</a>
+          <a href="#license">ライセンス</a>
+          <a href="#urabanashi">裏話</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- アクセスカウンター（往年の個人サイト風・試作につきダミー数字） -->
+    <div class="counter-zone" role="img" aria-label="アクセスカウンター：あなたは012345人目のお客様です（試作のためダミー表示）">
+      <p class="counter-label">あなたは <b>012345</b> 人目のお客様です</p>
+      <div class="odometer" aria-hidden="true">
+        <span class="digit silver">0</span><span class="digit">1</span><span class="digit">2</span><span class="digit">3</span><span class="digit">4</span><span class="digit silver">5</span>
+      </div>
+      <p class="counter-kiriban">キリ番（012000・012500など）を踏んだ方は、ぜひ作者までご一報ください。</p>
+      <p class="counter-note">※ 試作ページのためカウンターはダミー表示です。実際の集計には外部カウンターサービスとの連携が必要です。</p>
+    </div>
+
+    <header class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <span class="ver-chip">Ver 1.0 公開中</span>
+            <h1>おし<span class="bell">ベル</span></h1>
+            <p class="subtitle">ブラウザ対応・音源自由選択型<br />発車ベルスイッチシミュレーター</p>
+            <p class="lead">発車ベルのスイッチをブラウザで再現するシミュレーターの「枠組み」です。本体に音源・カタログは含まれていませんが、サンプル音源としてフリー音源パック「VR-KT」全60曲を同梱しています。お手持ちの音源フォルダを選ぶと、あなただけのカタログが出来上がります。実物の発車ベルスイッチをPCに繋いで押すこともできます。</p>
+            <div class="hero-cta">
+              <a class="btn-dl" href="https://drive.google.com/drive/folders/1JN6askXxOXuMIPlFyHXF9_rCyQkpUh2A?usp=sharing" target="_blank" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+                ダウンロード
+              </a>
+              <a class="btn-sub" href="#demo">おためしスイッチで試聴 ↓</a>
+              <a class="btn-sub" href="#howto">使い方を見る →</a>
+            </div>
+            <p class="hero-meta">Google Drive の配布フォルダで公開中 ／ おしベル.html＋README.txt＋start_server.py＋おしベル 取扱説明書.pdf＋サンプル音源（VR-KT 全60曲）同梱</p>
+          </div>
+          <figure class="hero-img" style="margin:0">
+            <img src="assets/switch-photo.jpg" alt="駅ホームの柱に取り付けられた実物の発車ベルスイッチ箱。ベージュ色の箱にピンク文字の「発車ベル」ラベル、黒いONボタンと赤いOFFボタンが見える" />
+            <figcaption>ホームの柱に付いた実物の発車ベルスイッチ箱。おしベルでは、こうした実物スイッチ（BSW215B3など）をUSBシリアル経由で接続して遊べます。（写真：ニコニコモンズ素材）</figcaption>
+          </figure>
+        </div>
+
+        <div class="demo" id="demo" aria-label="おためしスイッチ">
+          <div class="demo-lamp">
+            <div class="lamp" id="demoLamp"></div>
+            <div class="lamp-label">SIGNAL</div>
+          </div>
+          <div>
+            <p class="demo-title">おためしスイッチ</p>
+            <p class="demo-text">本物の「おしベル」の雰囲気だけ、先にどうぞ。フリー音源パック「VR-KT」全60曲から、グループと曲を選んでスイッチを押せば再生（ループ）、もう一度押すと停止——本編のスイッチ操作と同じ作法です。再生中に曲を変えると、その曲に切り替わります。</p>
+            <div class="demo-controls">
+              <div class="demo-group" role="group" aria-label="グループ選択">
+                <button class="group-btn" id="grpNormal" type="button" aria-pressed="true">Normal（30曲）</button>
+                <button class="group-btn" id="grpSpecial" type="button" aria-pressed="false">Special（30曲）</button>
+              </div>
+              <label class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--panel-dim)" for="trackSelect">TRACK</label>
+              <select class="track-select" id="trackSelect" aria-label="試聴する曲を選ぶ"></select>
+            </div>
+            <p class="demo-status" id="demoStatus" style="margin:12px 0 0">待機中 — Normal / VR-KT11-3</p>
+            <p class="demo-source">試聴音源：フリー音源パック「<a href="https://booth.pm/ja/items/5996538" target="_blank" rel="noopener">VR-KT</a>」（改変・商用利用・再配布可、クレジット表記不要のフリー素材）を使用しています。配布ページ：<a href="https://booth.pm/ja/items/5996538" target="_blank" rel="noopener">BOOTH</a></p>
+          </div>
+          <button class="push-btn" id="demoBtn" type="button" aria-pressed="false">押す</button>
+          <audio id="demoAudio" preload="auto" loop hidden></audio>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="block" id="about">
+        <div class="sec-head"><span class="no">01</span><h2>はじめに</h2><span class="en">About</span></div>
+        <div class="prose">
+          <p>おしベルをダウンロードいただき、ありがとうございます。このソフトは、発車ベルのスイッチをブラウザで再現するシミュレーターの<b>「枠組み」</b>です。<b>本体に音源・カタログは含まれていません（サンプル音源としてフリー音源パック「VR-KT」全60曲を同梱）。</b>お手持ちの音源フォルダを選ぶと、あなただけのカタログが出来上がります。実物の発車ベルスイッチ（BSW215B3など）をPCに繋いで押すこともできます。</p>
+          <p>インストールは不要で、本体はHTMLファイルひとつ。ブラウザで開けばそのまま動きます。ご面倒でも「注意事項」と「ライセンス」は最低限お読みください。末永く遊んでいただけますと幸いです。</p>
+          <div class="callout"><b>音源について：</b>本体に音源・カタログは含まれていませんが、サンプル音源としてフリー音源パック「VR-KT」全60曲を同梱しています。まずは同梱のサンプルで試してみてください。お手持ちの音源は、種類ごとのフォルダに入れて読み込ませてください。フォルダの作り方は同梱の取扱説明書（PDF）に詳しく載っています。</div>
+        </div>
+        <figure class="photo-band">
+          <img src="assets/station-photo.jpg" alt="夕景の駅ホームに停車する209系電車。行先表示は鹿島線" loading="lazy" />
+          <figcaption>夕景の駅ホームと209系電車（鹿島線）。発車ベルは、こうしたホームの日常を支える合図です。（写真：ニコニコモンズ素材）</figcaption>
+        </figure>
+      </section>
+
+      <section class="block" id="features">
+        <div class="sec-head"><span class="no">02</span><h2>特長</h2><span class="en">Features</span></div>
+        <div class="feat-list">
+          <article class="feat">
+            <h3><span class="tag">音源</span>フォルダを選ぶだけ</h3>
+            <p>音源フォルダを選ぶと、サブフォルダ＝グループ、ファイル名＝表示名としてリストがその場で自動生成されます。カタログの手作業登録は不要です。対応するのは<b>メロディ／放送／ドア音／ホームドアチャイム／スイッチ音</b>の5種類のフォルダです。同梱のサンプル音源「VR-KT」のフォルダを選べば、すぐ遊べます。</p>
+          </article>
+          <article class="feat">
+            <h3><span class="tag">実機</span>本物のスイッチが繋がる</h3>
+            <p>発車ベルスイッチ <b>BSW215B3</b> を UC-SGT1 経由で接続し、Web Serial API で読み取ります。押せば鳴り、離せば止まる——画面のスイッチとまったく同じ操作感です（PC版 Chrome／Edge のみ）。</p>
+          </article>
+          <article class="feat">
+            <h3><span class="tag">操作</span>スイッチは5タイプ</h3>
+            <p>従来型／丸ボタン型／押す回数で切り替える単丸ボタン型／押しロック式「乗降案内」／クラッカートグルの5種類を用意。いずれも立川式／新幹線方式の作法に沿って動作し、選んだタイプは保存されます。</p>
+          </article>
+          <article class="feat">
+            <h3><span class="tag">調整</span>速度とピッチは別々に</h3>
+            <p>再生速度 0.5〜2.0倍、ピッチ −12〜+12半音を独立して調整できます。速度だけ変えても音程は変わらず、ピッチだけ変えてもテンポは変わりません。再生中の変更もその場で効きます。</p>
+          </article>
+          <article class="feat wide">
+            <h3><span class="tag amber">取込</span>「どこでも発車ベル」の設定も読み込めます</h3>
+            <p>くろべえ氏のフリーウェア「どこでも発車ベル」の設定ファイル（melody.ini／door.ini／soundgrp.ini）と音源ファイルを選ぶと、区間指定つきで「どこベル取込」グループに取り込めます。メロディは区間をループ再生、放送は1回再生です。音源ファイルが見つからない項目も名前だけ先に並び、後からファイルを追加すれば自動で結びつきます（取り込み内容はそのセッション限りです）。単体ファイルの追加読み込みにも対応しています。</p>
+          </article>
+        </div>
+
+        <div style="height:26px"></div>
+        <div class="table-scroll">
+          <table class="spec">
+            <caption>フォルダ参照の対応形式（サブフォルダの分け方・ファイル名の約束ごと）</caption>
+            <tr><th>メロディ</th><td>サブフォルダ＝グループ、ファイル名＝表示名。そのまま一覧になります。</td></tr>
+            <tr><th>放送</th><td>メロディと同じ作法で一覧化されます。</td></tr>
+            <tr><th>ドア音</th><td>サブフォルダ＝セット。「開／open」「閉／close」を含むファイル同士がペアになります。</td></tr>
+            <tr><th>ホームドアチャイム</th><td>ファイル＝チャイムの種類。開／閉のペアで扱います。</td></tr>
+            <tr><th>スイッチ音</th><td>ファイル名に <b>ON／オン／入</b> を含むものがON音、<b>OFF／オフ／切</b> を含むものがOFF音。片方だけ見つかれば両方に、どちらもなければ名前順の最初のファイルが両方に使われ、全5タイプのスイッチのクリック音になります。</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="switches">
+        <div class="sec-head"><span class="no">03</span><h2>スイッチ紹介</h2><span class="en">Switches</span></div>
+        <div class="prose">
+          <p>画面上のスイッチは<b>5タイプ</b>から選べます。いずれも立川式／新幹線方式の作法（ONで再生、OFFで停止）に沿って動作し、選んだタイプは保存されます。フォルダで読み込んだスイッチ音は、全タイプ共通のクリック音として鳴ります。</p>
+        </div>
+        <div class="feat-list">
+          <article class="feat">
+            <h3>従来型<span class="sw-shape">角ボタン×2</span></h3>
+            <p>ON／OFFの角ボタンが上下に並ぶ、駅ホームでおなじみの基本形。押しているあいだの手応えまで含めて、実物の操作盤の雰囲気にいちばん近いタイプです。</p>
+          </article>
+          <article class="feat">
+            <h3>丸ボタン型<span class="sw-shape">丸ボタン×2</span></h3>
+            <p>ON／OFFが丸ボタンになったタイプ。見た目が柔らかく、丸い押しボタンのスイッチ箱を再現したいときにどうぞ。</p>
+          </article>
+          <article class="feat">
+            <h3>丸型単ボタン<span class="sw-shape">丸ボタン×1</span></h3>
+            <p>ボタンはひとつだけ。押す回数で再生と停止を切り替えます。省スペースな単ボタン式の操作感を楽しめるタイプです。</p>
+          </article>
+          <article class="feat">
+            <h3>乗降案内型<span class="sw-shape">プッシュロック</span></h3>
+            <p>押し込むとロックされるプッシュロック式。ロック中（オレンジ表示）はメロディが流れ続け、解除すると選択中の放送が1回流れます。乗降案内の放送と組み合わせるためのタイプです。</p>
+          </article>
+          <article class="feat wide">
+            <h3>Krakka型<span class="sw-shape">トグル</span></h3>
+            <p>レバーを倒して切り替えるトグルスイッチ型。カチッという切り替えの感触が好きな方へ。倒した向きで再生／停止が決まります。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="hardware">
+        <div class="sec-head"><span class="no">04</span><h2>実機スイッチ接続</h2><span class="en">Real switch</span></div>
+        <div class="prose">
+          <p>おしベルの目玉のひとつが、<b>実物の発車ベルスイッチをPCに繋いで、そのまま押して遊べる</b>ことです。ブラウザの <b>Web Serial API</b> でスイッチの状態変化を読み取り、画面のスイッチとまったく同じ ON／OFF の作法で再生・停止します。フリーウェア「どこでも発車ベル」と同じ、DTRを上げて信号線の変化を監視する方式です。</p>
+          <p>ヒーロー写真のスイッチ箱のような実物を机の前に置いて押せば、ホームの柱の前に立っている気分になれます。</p>
+        </div>
+        <ul class="check">
+          <li><b>対応スイッチ：</b>発車ベルスイッチ <b>BSW215B3</b> を、USBシリアル変換（UC-SGT1）経由で接続して動作確認済みです。</li>
+          <li><b>監視の作法：</b>DTRを上げ、状態変化を約50ms間隔で監視します。読み取り信号は DSR が既定で、CTS／DCD も選択できます。</li>
+          <li><b>対応ブラウザ：</b>Web Serial API が使える <b>PC版 Chrome／Edge のみ</b>です。スマートフォンやタブレット、他ブラウザでは実機接続は使えません（画面のスイッチはどの環境でも動きます）。</li>
+          <li><b>接続手順：</b>スイッチをUSBで接続し、おしベル本体の実機スイッチパネルからポートを選ぶだけ。特別なドライバやソフトのインストールは不要です。</li>
+        </ul>
+      </section>
+
+      <section class="block" id="howto">
+        <div class="sec-head"><span class="no">05</span><h2>使い方</h2><span class="en">How to use</span></div>
+        <ol class="steps">
+          <li><b>入手する</b>配布フォルダを開き、Driveの「すべてダウンロード」でまとめて取得します。中には「おしベル.html」「README.txt」「取扱説明書.pdf」「start_server.py」と、サンプル音源（VR-KT 全60曲）のフォルダが入っています（ZIPで取得した場合は展開してください）。</li>
+          <li><b>開く</b>start_server.py を起動するか、HTMLをブラウザで開きます。Chrome／Edge 推奨です。</li>
+          <li><b>フォルダを選ぶ</b>メイン画面上部のフォルダ選択パネルから、手持ちの音源フォルダを種類ごとに指定します。同梱のサンプル音源「VR-KT」のフォルダを選べば、そのまま遊べます。</li>
+          <li><b>押す</b>一覧から曲を選び、スイッチを押せば再生。実機スイッチを繋げば、そのまま実物で押せます。</li>
+        </ol>
+        <div class="prose" style="margin-top:20px">
+          <p>フォルダ選択パネルは、閉じると「タイトル＋5種類のフォルダ件数＋開くボタン」の細いバーに畳まれます（状態は保存され、初回は開いた状態）。メロディフォルダ未選択のあいだは強調枠でお知らせします。詳しい操作は同梱の取扱説明書（A4・10ページ）をご覧ください。</p>
+        </div>
+        <div class="table-scroll" style="margin-top:6px">
+          <table class="spec">
+            <caption>動作環境</caption>
+            <tr><th>ブラウザ</th><td>ChromeかEdgeがおすすめです。音源フォルダを選ぶ機能は、この2つのブラウザで使えます。</td></tr>
+            <tr><th>実機スイッチ</th><td>パソコン版のChrome／Edgeだけで使えます（スマホ・タブレットでは使えません）。BSW215B3＋UC-SGT1の組み合わせで動くことを確認済みです。<br /><small style="color:var(--ink-faint);font-size:12.5px;line-height:1.6">※技術詳細：DTRを上げ、状態変化を約50ms間隔で監視します。読み取り信号はDSRが既定で、CTS／DCDも選べます。</small></td></tr>
+            <tr><th>その他</th><td>インストールはいりません。同梱の start_server.py を起動して使うか、静的ホスティングに置いても使えます。</td></tr>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-faint);margin:8px 0 0">※動作は当方環境で確認していますが、すべての環境での動作を保証するものではありません。</p>
+      </section>
+
+      <section class="block" id="download">
+        <div class="sec-head"><span class="no">06</span><h2>ダウンロード</h2><span class="en">Download</span></div>
+        <div class="dl-box">
+          <div>
+            <div class="fname">おしベル 配布フォルダ</div>
+            <div class="fmeta">Ver 1.0 ／ おしベル.html・README.txt・start_server.py・おしベル 取扱説明書.pdf・サンプル音源（VR-KT 全60曲）同梱 ／ 2026年12月3日公開 ／ 友人限定で配布中。リンク先は Google Drive のフォルダです。フォルダが開きますので、Drive の「すべてダウンロード」でまとめて取得できます。</div>
+          </div>
+          <a class="btn-dl" href="https://drive.google.com/drive/folders/1JN6askXxOXuMIPlFyHXF9_rCyQkpUh2A?usp=sharing" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+            Google Drive から入手
+          </a>
+        </div>
+        <ul class="history">
+          <li><span class="date">2026/12/03</span><span class="ver">Ver 1.0</span><span>公開。「おしベル」として名称を統一し、配布開始。</span></li>
+        </ul>
+      </section>
+
+      <section class="block" id="faq">
+        <div class="sec-head"><span class="no">07</span><h2>よくある質問</h2><span class="en">FAQ</span></div>
+        <div class="faq-list">
+          <details>
+            <summary>スイッチを押しても音が出ません</summary>
+            <p>まず次の3点をご確認ください。<b>（1）ブラウザ：</b>Chrome／Edge で開いていますか。ブラウザによっては、ページを開いて最初のクリックまでは音を出せない仕様になっていますので、まず画面を一度クリックしてからスイッチを押してみてください。<b>（2）音量：</b>PC本体とブラウザのタブがミュートになっていないか、スピーカー／イヤホンの接続もご確認ください。<b>（3）フォルダ選択：</b>音源フォルダが正しく選ばれているか、メイン画面上部のフォルダ選択パネルで確認してください。手っ取り早く試すなら、同梱のサンプル音源「VR-KT」のフォルダを選んでみてください。</p>
+          </details>
+          <details>
+            <summary>音源フォルダはどう作ればいいですか</summary>
+            <p>ルールはシンプルです。<b>サブフォルダ＝グループ、ファイル名＝表示名</b>。たとえばメロディ用フォルダの中に「関西」「関東」のようなサブフォルダを作り、その中に音源ファイルを入れると、サブフォルダ名がグループ、ファイル名がそのまま一覧の表示名になります。種類（メロディ／放送／ドア音／ホームドアチャイム／スイッチ音）ごとにフォルダを分けて、それぞれ読み込ませてください。詳しい作り方は同梱の取扱説明書（PDF）に載っています。</p>
+          </details>
+          <details>
+            <summary>対応ブラウザを教えてください</summary>
+            <p><b>Chrome／Edge 推奨</b>です。フォルダ参照の機能を使うため、対応ブラウザで開いてください。なお、実物の発車ベルスイッチを繋ぐ実機接続は Web Serial API が必要なため、<b>PC版 Chrome／Edge のみ</b>の対応です。</p>
+          </details>
+          <details>
+            <summary>なぜ音源が同梱されていないのですか</summary>
+            <p>おしベルは、シミュレーターの<b>「枠組み」だけを配る</b>設計だからです。音源にはそれぞれ権利がありますので、本体には含めず、お手持ちの音源フォルダを各自で選んで読み込む形にしています。その代わり、届いてすぐ試せるよう、再配布可能なフリー音源パック<b>「VR-KT」全60曲をサンプル音源として同梱</b>しています。まずはサンプルで遊んでみて、慣れてきたら自分のコレクションのフォルダを繋いでみてください。</p>
+          </details>
+          <details>
+            <summary>実物のスイッチはどこで手に入りますか／必ず必要ですか</summary>
+            <p>実機スイッチは<b>必須ではありません</b>。画面のスイッチだけでも全機能で遊べます。実物で押す感触を楽しみたい方は、発車ベルスイッチ BSW215B3 と USBシリアル変換 UC-SGT1 をご用意ください（接続方法は「実機スイッチ接続」の節をご覧ください）。</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="block" id="license">
+        <div class="sec-head"><span class="no">08</span><h2>ライセンス・注意事項</h2><span class="en">License</span></div>
+        <ul class="license">
+          <li><b>再配布は自由</b>です。ただし権利表記（下記のクレジット）を残してください。</li>
+          <li><b>改造は自由</b>です。権利表記を残し、改造した旨を明記してください。</li>
+          <li>本ソフト（またはその改変版）を、<b>自作であると偽って公開・配布することを禁止</b>します。</li>
+          <li><b>商用利用：</b>お金が絡む使い方をしたいときは、必ず先に<a href="mailto:oshbell.official.jp@gmail.com">メール</a>か<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式X</a>のDMでひとこと声をかけて、許可を取ってください。</li>
+          <li>音源を同梱して再配布できるのは、配布する本人がその音源の権利を持つか、権利者の許可を得ている場合に限ります。</li>
+          <li>このソフトは個人が製作したものです。使用によって生じた不具合等について、作者は責任を負いかねます。自己責任の上でご利用ください。</li>
+        </ul>
+        <div class="warn"><b>お願い：</b>本ソフトについて、鉄道会社など現業機関へのお問い合わせは絶対におやめください。本ソフトは各鉄道会社とは一切関係がありません。</div>
+      </section>
+
+      <section class="block" id="urabanashi">
+        <div class="sec-head"><span class="no">09</span><h2>裏話</h2><span class="en">Backstage</span></div>
+        <div class="urabanashi">
+          <p>本ソフトは、人間1人とAIの共同制作です。実装はClaudeと二人三脚で進め、技術相談にChatGPT、レビュー協力にGeminiが加わりました。AIが3つも関わった発車ベルシミュレーターというのも、今の時代らしい話やと思います。</p>
+          <p>名前を決めるとき、ChatGPTとGeminiはそろって「ベルリンク（BellLink）」を推してきました。理由も立派で、実機接続の「リンク」感が名前で伝わる、と。……でも作者がずっと気に入っていたのは「おしベル」の方で、結局そちらに決まりました。<span class="strike">ベルリンク</span> おしベル、どうぞよろしくお願いします。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot-in">
+        <div class="rights">© ろくごー　※共同制作：Muse（AI）</div>
+        <div class="rights-sub">協力：ChatGPT（技術相談）／Gemini（レビュー協力）</div>
+        <div class="contact">連絡先：X <a href="https://x.com/oshbell_info" target="_blank" rel="noopener">@oshbell_info</a> ／ メール <a href="mailto:oshbell.official.jp@gmail.com">oshbell.official.jp@gmail.com</a>（感想・不具合報告はこちらへ）</div>
+        <div class="contact">感想や要望があったら、<a href="mailto:oshbell.official.jp@gmail.com">メール</a>か<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式X</a>で気軽に送ってください。返信は遅くなることがあります。急ぎのときは作者の個人アカウント（<a href="https://x.com/2083Ef6513935" target="_blank" rel="noopener">@2083Ef6513935</a>）までどうぞ。</div>
+        <div class="contact">誰かが配り直したものについての質問には、<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式</a>ではお答えできません。配った人に聞いてください。どうしても困ったときだけ、<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式</a>に相談してください。</div>
+        <div class="contact">本ソフトや同梱物に問題（権利上の問題を含む）がある場合は、公式の連絡先（X <a href="https://x.com/oshbell_info" target="_blank" rel="noopener">@oshbell_info</a>／メール <a href="mailto:oshbell.official.jp@gmail.com">oshbell.official.jp@gmail.com</a>）までご連絡ください。</div>
+        <p class="fineprint">写真：ニコニコモンズの素材を使用しています（発車ベルスイッチ箱・駅ホームの写真）。</p>
+        <p class="fineprint">おしベル Ver 1.0 ／ ブラウザ対応・音源自由選択型 発車ベルスイッチシミュレーター。本ページは公式サイトの試作です。</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var btn = document.getElementById('demoBtn');
+        var lamp = document.getElementById('demoLamp');
+        var status = document.getElementById('demoStatus');
+        var sel = document.getElementById('trackSelect');
+        var grpNormal = document.getElementById('grpNormal');
+        var grpSpecial = document.getElementById('grpSpecial');
+        var playing = false;
+
+        // 試聴音源：フリー音源パック「VR-KT」全60曲（Normal 30曲＋Special 30曲）。
+        // プレイヤーUI（controls）は置かず、スイッチ操作で JavaScript から再生する。
+        var TRACKS = [
+          'VR-KT11-3','VR-KT12-4','VR-KT13-3','VR-KT21-3','VR-KT22-2',
+          'VR-KT31-3','VR-KT32-3','VR-KT33-2','VR-KT34-4','VR-KT35-4',
+          'VR-KT36-1','VR-KT37-3','VR-KT41-5','VR-KT42-5','VR-KT43-5',
+          'VR-KT44-5','VR-KT45-5','VR-KT51-1','VR-KT52-5','VR-KT53-5',
+          'VR-KT54-5','VR-KT61-4','VR-KT62-2','VR-KT63-1','VR-KT64-4',
+          'VR-KT65-3','VR-KT71-1','VR-KT72-2','VR-KT73-4','VR-KT74-1'
+        ];
+        var group = 'normal'; // 'normal' | 'special'
+        var groupLabel = { normal: 'Normal', special: 'Special' };
+
+        var audio = document.getElementById('demoAudio');
+        var loadedSrc = null;   // 現在 audio にセット済みの音源URL
+        var wantPlay = false;   // 再生要求中（読み込み待ちを含む）
+
+        function currentName() { return sel.value; }
+        function currentSrc() {
+          return 'assets/vrkt/' + group + '/' + currentName() + '.mp3';
+        }
+        function label() { return groupLabel[group] + ' / ' + currentName(); }
+
+        function fillTracks(keep) {
+          var prev = keep || sel.value;
+          sel.innerHTML = '';
+          TRACKS.forEach(function (t) {
+            var o = document.createElement('option');
+            o.value = t; o.textContent = t;
+            sel.appendChild(o);
+          });
+          if (prev && TRACKS.indexOf(prev) >= 0) sel.value = prev;
+        }
+
+        function setPlayingUI() {
+          btn.classList.add('pressed');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = '止める';
+          lamp.classList.add('on');
+          status.textContent = '♪ ' + label() + ' 再生中';
+          status.classList.add('playing');
+        }
+
+        function setIdleUI() {
+          btn.classList.remove('pressed');
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = '押す';
+          lamp.classList.remove('on');
+          status.textContent = '待機中 — ' + label();
+          status.classList.remove('playing');
+        }
+
+        // 音源URLの差し替えは、このページの実行環境では非同期に解決されて
+        // 要素へ渡るため、セット直後の play() は空振りしやすい。load() で
+        // 読み込みを始め、実際に鳴らすのは canplay 以後に寄せる。
+        function loadTrack() {
+          var src = currentSrc();
+          if (loadedSrc === src) return;
+          loadedSrc = src;
+          audio.src = src;
+          try { audio.currentTime = 0; } catch (e) {}
+          audio.load();
+        }
+
+        function doPlay() {
+          var p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+              if (!wantPlay) return;
+              wantPlay = false;
+              playing = false;
+              setIdleUI();
+              status.textContent = '再生できませんでした — ' + label();
+            });
+          }
+        }
+
+        function start() {
+          wantPlay = true;
+          loadTrack();
+          btn.classList.add('pressed');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = '止める';
+          status.textContent = '読み込み中… — ' + label();
+          status.classList.remove('playing');
+          if (audio.readyState >= 3) doPlay();
+          // readyState が足りない場合は canplay ハンドラが doPlay() を呼ぶ
+        }
+
+        function stop() {
+          wantPlay = false;
+          playing = false;
+          audio.pause();
+          try { audio.currentTime = 0; } catch (e) {}
+          setIdleUI();
+        }
+
+        function onSelectionChanged() {
+          var keepPlaying = wantPlay;
+          loadTrack();
+          if (keepPlaying) {
+            playing = false;
+            lamp.classList.remove('on');
+            status.textContent = '読み込み中… — ' + label();
+            status.classList.remove('playing');
+            if (audio.readyState >= 3) doPlay();
+            // それ以外は canplay ハンドラが引き継ぐ
+          } else {
+            setIdleUI();
+          }
+        }
+
+        function setGroup(g) {
+          if (group === g) return;
+          group = g;
+          grpNormal.setAttribute('aria-pressed', g === 'normal' ? 'true' : 'false');
+          grpSpecial.setAttribute('aria-pressed', g === 'special' ? 'true' : 'false');
+          fillTracks(sel.value);
+          onSelectionChanged();
+        }
+
+        grpNormal.addEventListener('click', function () { setGroup('normal'); });
+        grpSpecial.addEventListener('click', function () { setGroup('special'); });
+        sel.addEventListener('change', onSelectionChanged);
+
+        // UIの「再生中」は実際に再生が始まってから切り替える（楽観表示にしない）
+        audio.addEventListener('playing', function () {
+          if (!wantPlay) return;
+          playing = true;
+          setPlayingUI();
+        });
+        audio.addEventListener('canplay', function () {
+          if (wantPlay && !playing) doPlay();
+        });
+        audio.addEventListener('ended', function () {
+          if (!wantPlay) return;
+          wantPlay = false;
+          playing = false;
+          setIdleUI();
+        });
+        audio.addEventListener('error', function () {
+          if (!wantPlay && !playing) return;
+          wantPlay = false;
+          playing = false;
+          setIdleUI();
+          status.textContent = '音源を読み込めませんでした — ' + label();
+        });
+
+        btn.addEventListener('click', function () {
+          if (wantPlay) stop(); else start();
+        });
+
+        fillTracks(TRACKS[0]);
+        loadTrack();
+        setIdleUI();
+      })();
+    </script>
+    <script>
+      // スクロールでセクションがふわっと現れる演出。
+      // IntersectionObserver が無い環境や、視差効果を抑える設定
+      // （prefers-reduced-motion）の場合は何もせず、最初から表示する。
+      (function () {
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var targets = document.querySelectorAll('main section.block');
+        if (!targets.length) return;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        targets.forEach(function (t) {
+          t.classList.add('reveal');
+          io.observe(t);
+        });
+      })();
+    </script>
+  </body>
+</html>
