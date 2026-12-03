@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>おしベル 公式サイト（試作）</title>
+    <title>おしベル 公式サイト</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -121,6 +121,8 @@
       .odometer .digit.silver { color: #d7dce2; text-shadow: 0 0 6px rgba(210, 220, 230, .35); }
       .counter-note { color: #6d7568; font-size: 11px; margin: 8px 0 0; letter-spacing: .04em; }
       .counter-kiriban { color: #8a927f; font-size: 11.5px; margin: 2px 0 0; }
+      .counter-now { color: #8a927f; font-size: 11.5px; margin: 8px 0 0; letter-spacing: .04em; }
+      .counter-now img, .odometer img { vertical-align: middle; }
 
       /* ---------- hero ---------- */
       .hero { padding: 52px 0 8px; }
@@ -382,14 +384,11 @@
       </div>
     </div>
 
-    <!-- アクセスカウンター（往年の個人サイト風・試作につきダミー数字） -->
-    <div class="counter-zone" role="img" aria-label="アクセスカウンター：あなたは012345人目のお客様です（試作のためダミー表示）">
-      <p class="counter-label">あなたは <b>012345</b> 人目のお客様です</p>
-      <div class="odometer" aria-hidden="true">
-        <span class="digit silver">0</span><span class="digit">1</span><span class="digit">2</span><span class="digit">3</span><span class="digit">4</span><span class="digit silver">5</span>
-      </div>
-      <p class="counter-kiriban">キリ番（012000・012500など）を踏んだ方は、ぜひ作者までご一報ください。</p>
-      <p class="counter-note">※ 試作ページのためカウンターはダミー表示です。実際の集計には外部カウンターサービスとの連携が必要です。</p>
+    <!-- アクセスカウンター（FC2カウンター・実数カウント） -->
+    <div class="counter-zone">
+      <p class="counter-label">あなたは <span class="odometer"><!-- FC2カウンター ここから --><script language="javascript" type="text/javascript" src="//counter1.fc2.com/counter.php?id=41297483&main=1"></script><noscript><img src="//counter1.fc2.com/counter_img.php?id=41297483&main=1" /></noscript><!-- FC2カウンター ここまで --></span> 人目のお客様です</p>
+      <p class="counter-now">現在の閲覧者数：<!-- FC2カウンター ここから --><script language="javascript" type="text/javascript" src="//counter1.fc2.com/views.php?id=41297483&main=1"></script><noscript><img src="//counter1.fc2.com/counter_now.php?id=41297483&main=1" /></noscript><!-- FC2カウンター ここまで --></p>
+      <p class="counter-kiriban">キリ番（100・500・1000など）を踏んだ方は、ぜひ作者までご一報ください。</p>
     </div>
 
     <header class="hero">
@@ -632,7 +631,7 @@
         <div class="contact">誰かが配り直したものについての質問には、<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式</a>ではお答えできません。配った人に聞いてください。どうしても困ったときだけ、<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式</a>に相談してください。</div>
         <div class="contact">本ソフトや同梱物に問題（権利上の問題を含む）がある場合は、公式の連絡先（X <a href="https://x.com/oshbell_info" target="_blank" rel="noopener">@oshbell_info</a>／メール <a href="mailto:oshbell.official.jp@gmail.com">oshbell.official.jp@gmail.com</a>）までご連絡ください。</div>
         <p class="fineprint">写真：ニコニコモンズの素材を使用しています（発車ベルスイッチ箱・駅ホームの写真）。</p>
-        <p class="fineprint">おしベル Ver 1.0 ／ ブラウザ対応・音源自由選択型 発車ベルスイッチシミュレーター。本ページは公式サイトの試作です。</p>
+        <p class="fineprint">おしベル Ver 1.0 ／ ブラウザ対応・音源自由選択型 発車ベルスイッチシミュレーター。</p>
       </div>
     </footer>
 
