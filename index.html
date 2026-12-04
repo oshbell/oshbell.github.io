@@ -103,11 +103,15 @@
       }
       .counter-label b { color: #ffd968; font-weight: 700; }
       .odometer {
-        display: inline-flex; gap: 3px; padding: 6px 8px;
+        display: inline-flex; gap: 3px; padding: 6px 8px; vertical-align: middle;
+        align-items: center; min-height: 30px;
         background: linear-gradient(180deg, #2a2e2a, #101210 55%, #1c1f1c);
         border: 1px solid #4a5049; border-radius: 6px;
         box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -8px 14px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.5);
       }
+      .odometer img { display: block; }
+      .counter-now { color: #8a927f; font-size: 12px; margin: 8px 0 0; letter-spacing: .06em; }
+      .counter-now img { vertical-align: middle; }
       .odometer .digit {
         font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-weight: 600; font-size: 26px; line-height: 1.25;
@@ -121,8 +125,6 @@
       .odometer .digit.silver { color: #d7dce2; text-shadow: 0 0 6px rgba(210, 220, 230, .35); }
       .counter-note { color: #6d7568; font-size: 11px; margin: 8px 0 0; letter-spacing: .04em; }
       .counter-kiriban { color: #8a927f; font-size: 11.5px; margin: 2px 0 0; }
-      .counter-now { color: #8a927f; font-size: 11.5px; margin: 8px 0 0; letter-spacing: .04em; }
-      .counter-now img, .odometer img { vertical-align: middle; }
 
       /* ---------- hero ---------- */
       .hero { padding: 52px 0 8px; }
@@ -386,16 +388,16 @@
 
     <!-- アクセスカウンター（FC2カウンター・実数カウント） -->
     <div class="counter-zone">
-      <p class="counter-label">あなたは <span class="odometer"><!-- FC2カウンター ここから --><script language="javascript" type="text/javascript" src="//counter1.fc2.com/counter.php?id=41297483&main=1"></script><noscript><img src="//counter1.fc2.com/counter_img.php?id=41297483&main=1" /></noscript><!-- FC2カウンター ここまで --></span> 人目のお客様です</p>
-      <p class="counter-now">現在の閲覧者数：<!-- FC2カウンター ここから --><script language="javascript" type="text/javascript" src="//counter1.fc2.com/views.php?id=41297483&main=1"></script><noscript><img src="//counter1.fc2.com/counter_now.php?id=41297483&main=1" /></noscript><!-- FC2カウンター ここまで --></p>
-      <p class="counter-kiriban">キリ番（100・500・1000など）を踏んだ方は、ぜひ作者までご一報ください。</p>
+      <p class="counter-label">あなたは <span class="odometer"><script language="javascript" type="text/javascript" src="//counter1.fc2.com/counter.php?id=41297483&main=1"></script><noscript><img src="//counter1.fc2.com/counter_img.php?id=41297483&main=1" /></noscript></span> 人目のお客様です</p>
+      <p class="counter-now">現在の閲覧者数：<script language="javascript" type="text/javascript" src="//counter1.fc2.com/views.php?id=41297483&main=1"></script><noscript><img src="//counter1.fc2.com/counter_now.php?id=41297483&main=1" /></noscript></p>
+      <p class="counter-kiriban">キリ番（012000・012500など）を踏んだ方は、ぜひ作者までご一報ください。</p>
     </div>
 
     <header class="hero">
       <div class="wrap">
         <div class="hero-grid">
           <div>
-            <span class="ver-chip">Ver 1.0 公開中</span>
+            <span class="ver-chip">Ver 1.1 公開中</span>
             <h1>おし<span class="bell">ベル</span></h1>
             <p class="subtitle">ブラウザ対応・音源自由選択型<br />発車ベルスイッチシミュレーター</p>
             <p class="lead">発車ベルのスイッチをブラウザで再現するシミュレーターの「枠組み」です。本体に音源・カタログは含まれていませんが、サンプル音源としてフリー音源パック「VR-KT」全60曲を同梱しています。お手持ちの音源フォルダを選ぶと、あなただけのカタログが出来上がります。実物の発車ベルスイッチをPCに繋いで押すこともできます。</p>
@@ -472,6 +474,10 @@
           <article class="feat">
             <h3><span class="tag">調整</span>速度とピッチは別々に</h3>
             <p>再生速度 0.5〜2.0倍、ピッチ −12〜+12半音を独立して調整できます。速度だけ変えても音程は変わらず、ピッチだけ変えてもテンポは変わりません。再生中の変更もその場で効きます。</p>
+          </article>
+          <article class="feat wide">
+            <h3><span class="tag">方式</span>扱い方式プリセット</h3>
+            <p>駅ごとの発車ベルの扱い方式を、<b>通常／立川／西荻窪／新前橋／長野／新幹線</b>の6方式から選べるプリセットを用意しました。OFFを押したときのメロディの止まり方や、戸閉放送が被るタイミングなど、駅ごとの作法の違いを切り替えて楽しめます。選んだ方式は保存されます。</p>
           </article>
           <article class="feat wide">
             <h3><span class="tag amber">取込</span>「どこでも発車ベル」の設定も読み込めます</h3>
@@ -562,7 +568,7 @@
         <div class="dl-box">
           <div>
             <div class="fname">おしベル 配布フォルダ</div>
-            <div class="fmeta">Ver 1.0 ／ おしベル.html・README.txt・start_server.py・おしベル 取扱説明書.pdf・サンプル音源（VR-KT 全60曲）同梱 ／ 2026年12月3日公開 ／ 友人限定で配布中。リンク先は Google Drive のフォルダです。フォルダが開きますので、Drive の「すべてダウンロード」でまとめて取得できます。</div>
+            <div class="fmeta">Ver 1.1 ／ おしベル.html・README.txt・start_server.py・おしベル 取扱説明書.pdf・サンプル音源（VR-KT 全60曲）同梱 ／ 2026年12月3日公開 ／ 友人限定で配布中。リンク先は Google Drive のフォルダです。フォルダが開きますので、Drive の「すべてダウンロード」でまとめて取得できます。</div>
           </div>
           <a class="btn-dl" href="https://drive.google.com/drive/folders/1JN6askXxOXuMIPlFyHXF9_rCyQkpUh2A?usp=sharing" target="_blank" rel="noopener">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
@@ -570,6 +576,7 @@
           </a>
         </div>
         <ul class="history">
+          <li><span class="date">2026/12/04</span><span class="ver">Ver 1.1</span><span>扱い方式プリセット（通常／立川／西荻窪／新前橋／長野／新幹線の6方式）を追加。</span></li>
           <li><span class="date">2026/12/03</span><span class="ver">Ver 1.0</span><span>公開。「おしベル」として名称を統一し、配布開始。</span></li>
         </ul>
       </section>
@@ -605,10 +612,17 @@
         <ul class="license">
           <li><b>再配布は自由</b>です。ただし権利表記（下記のクレジット）を残してください。</li>
           <li><b>改造は自由</b>です。権利表記を残し、改造した旨を明記してください。</li>
+          <li><b>改変版の再配布：</b>改変版を再配布する場合も、本ライセンスの条件がそのまま適用されます。</li>
           <li>本ソフト（またはその改変版）を、<b>自作であると偽って公開・配布することを禁止</b>します。</li>
-          <li><b>商用利用：</b>お金が絡む使い方をしたいときは、必ず先に<a href="mailto:oshbell.official.jp@gmail.com">メール</a>か<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式X</a>のDMでひとこと声をかけて、許可を取ってください。</li>
+          <li>本ソフトを、<b>違法行為または公序良俗に反する目的で使用することを禁止</b>します。</li>
+          <li><b>商用利用：</b>お金が絡む使い方をしたいときは、必ず先に<a href="mailto:oshbell.official.jp@gmail.com">メール</a>か<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式X</a>のDMでひとこと声をかけて、許可を取ってください。動画・配信での使用も、収益化を伴うものは商用利用に含みます。</li>
+          <li><b>動画・配信での使用：</b>動画投稿・配信等で本ソフトを使用する場合は、説明欄などに公式サイト（<a href="https://oshbell.github.io/">https://oshbell.github.io/</a>）へのリンクを記載してください。</li>
+          <li><b>記載例：</b>発車ベルスイッチシミュレーター『おしベル』 <a href="https://oshbell.github.io/">https://oshbell.github.io/</a>　© ろくごー　※共同制作：Muse（AI）</li>
           <li>音源を同梱して再配布できるのは、配布する本人がその音源の権利を持つか、権利者の許可を得ている場合に限ります。</li>
+          <li><b>サンプル音源について：</b>同梱のサンプル音源『VR-KT』は本ライセンスの対象外であり、VR-KT自体の利用規約に従います。</li>
           <li>このソフトは個人が製作したものです。使用によって生じた不具合等について、作者は責任を負いかねます。自己責任の上でご利用ください。</li>
+          <li><b>免責：</b>本ソフトの使用（実機スイッチの接続を含みます）によって生じた損害・トラブルについて、作者は一切の責任を負いません。</li>
+          <li><b>ライセンスの変更：</b>本ライセンスの内容は、予告なく変更されることがあります。最新の内容は公式サイト（<a href="https://oshbell.github.io/">https://oshbell.github.io/</a>）でご確認ください。</li>
         </ul>
         <div class="warn"><b>お願い：</b>本ソフトについて、鉄道会社など現業機関へのお問い合わせは絶対におやめください。本ソフトは各鉄道会社とは一切関係がありません。</div>
       </section>
@@ -631,7 +645,7 @@
         <div class="contact">誰かが配り直したものについての質問には、<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式</a>ではお答えできません。配った人に聞いてください。どうしても困ったときだけ、<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">公式</a>に相談してください。</div>
         <div class="contact">本ソフトや同梱物に問題（権利上の問題を含む）がある場合は、公式の連絡先（X <a href="https://x.com/oshbell_info" target="_blank" rel="noopener">@oshbell_info</a>／メール <a href="mailto:oshbell.official.jp@gmail.com">oshbell.official.jp@gmail.com</a>）までご連絡ください。</div>
         <p class="fineprint">写真：ニコニコモンズの素材を使用しています（発車ベルスイッチ箱・駅ホームの写真）。</p>
-        <p class="fineprint">おしベル Ver 1.0 ／ ブラウザ対応・音源自由選択型 発車ベルスイッチシミュレーター。</p>
+        <p class="fineprint">おしベル Ver 1.1 ／ ブラウザ対応・音源自由選択型 発車ベルスイッチシミュレーター。</p>
       </div>
     </footer>
 
