@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>おしベルカッター｜音声切断ツール</title>
+<title>おしベルカッター｜音声・動画切断ツール</title>
 <style>
   :root{
     --bg:#f6f3ec; --panel:#fffdf8; --ink:#33302a; --sub:#7a7466;
@@ -39,6 +39,13 @@
   input[type="number"]{width:96px}
   input[type="range"]{vertical-align:middle}
   select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  #videoWrap{margin-top:10px}
+  #videoWrap video{width:100%;max-height:340px;display:block;background:#000;border-radius:8px}
+  #videoWrap .cap{font-size:12px;color:var(--sub);margin-top:4px}
+  #videoBox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;background:#fff}
+  #videoBox h4{margin:0 0 6px;font-size:14px}
+  .progress{height:8px;background:#efe9da;border-radius:6px;overflow:hidden;margin:6px 0;display:none}
+  .progress>div{height:100%;width:0;background:var(--accent);transition:width .15s}
   #waveWrap{position:relative;margin-top:10px}
   canvas#wave{width:100%;height:150px;display:block;background:#2e2a24;border-radius:8px;cursor:crosshair}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
@@ -62,19 +69,25 @@
 <div class="wrap">
 <header>
   <h1><span class="bell">おしベル</span>カッター</h1>
-  <p>音声ファイルをブラウザ上で切って、おしベルに入れられる形に整える道具です。ファイルは外部に送信されず、すべてこのブラウザの中で処理されます。</p>
+  <p>音声・動画ファイルをブラウザ上で切って、おしベルに入れられる形に整える道具です。ファイルは外部に送信されず、すべてこのブラウザの中で処理されます。</p>
 </header>
 
 <section>
-  <h2>1. 音声ファイルを開く</h2>
+  <h2>1. 音声・動画ファイルを開く</h2>
   <div id="drop">
-    <p><strong>ここに音声ファイルをドラッグ＆ドロップ</strong></p>
-    <p class="note">またはクリックしてファイルを選んでください（mp3 / m4a / wav など、ブラウザで再生できる形式）</p>
-    <input type="file" id="fileInput" accept="audio/*" style="display:none">
+    <p><strong>ここに音声・動画ファイルをドラッグ＆ドロップ</strong></p>
+    <p class="note">またはクリックしてファイルを選んでください（mp3 / m4a / wav などの音声、mp4 / webm / mov などの動画。ブラウザで再生できる形式）</p>
+    <input type="file" id="fileInput" accept="audio/*,video/*" style="display:none">
   </div>
   <div id="fileInfo">まだファイルが開かれていません。</div>
   <div id="loadErr" class="err"></div>
 
+  <div id="videoWrap" style="display:none">
+    <video id="videoPrev" controls playsinline preload="auto"></video>
+    <video id="videoRec" playsinline preload="auto" style="display:none"></video>
+    <div class="cap" id="recCap" style="display:none">実時間キャプチャで書き出し中です。この映像と音がそのまま記録されます。</div>
+    <div class="cap">映像プレビュー（波形の範囲再生・ループ再生と連動します。映像を見ながら場面の切り替わりで区切れます）</div>
+  </div>
   <div id="waveWrap">
     <canvas id="wave" width="880" height="150"></canvas>
   </div>
@@ -125,6 +138,16 @@
 <section>
   <h2>3. 書き出しリスト</h2>
   <div id="segList"><div class="empty">まだ区間がありません。範囲を選んで「書き出しリストに追加」してください。</div></div>
+  <div id="videoBox" style="display:none">
+    <h4>映像つき書き出し（動画ファイルを開いているとき）</h4>
+    <p class="note" id="vidMethodNote">映像の書き出し方法を確認しています…</p>
+    <div class="row">
+      <button id="btnExportSelVideo" disabled>選択範囲を映像で書き出し</button>
+      <span class="note">書き出しリストの各区間にも「映像」ボタンが出ます。</span>
+    </div>
+    <div class="progress" id="vidProgWrap"><div id="vidProgBar"></div></div>
+    <span id="vidBusy" class="note"></span>
+  </div>
   <div class="row">
     <label>書き出し形式
       <select id="fmtSel">
@@ -152,11 +175,12 @@
     <li>書き出したファイルの<strong>名前が、そのままおしベルの表示名</strong>になります。分かりやすい名前を付けてください。</li>
     <li>メロディ用・放送用など、<strong>フォルダに分けて保存すると、おしベルではそのフォルダがグループ</strong>になります。</li>
     <li>形式は WAV（無劣化）のほか、MP3・M4A（対応ブラウザのみ）も選べます。おしベルは どの形式もそのまま読み込めます。</li>
+    <li>動画ファイルを開いたときは、音声だけの書き出しに加えて、<strong>映像つき（MP4 など）でも書き出せます</strong>。映像を見ながら場面の切り替わりで区切って、そのまま切り出すことができます。</li>
   </ul>
 </section>
 
-<footer class="small">おしベルカッター Ver 1.1 ／ おしベルの companion ツールです。音声の解析・変換はすべてお使いのブラウザの中で行われます。<br>
-MP3 の書き出しには lamejs（LAME MP3 エンコーダの JavaScript 移植、LGPL ライセンス）を使用しています。M4A の書き出しはブラウザの WebCodecs 機能を使います。</footer>
+<footer class="small">おしベルカッター Ver 1.2 ／ おしベルの companion ツールです。音声・映像の解析・変換はすべてお使いのブラウザの中で行われます。<br>
+MP3 の書き出しには lamejs（LAME MP3 エンコーダの JavaScript 移植、LGPL ライセンス）を使用しています。M4A や映像の書き出しはブラウザの WebCodecs 機能を使います（未対応のブラウザでは映像は実時間キャプチャで書き出します）。</footer>
 </div>
 
 <!--
@@ -859,6 +883,185 @@ function cutterMuxMP4(frames, opts){
   return out.buffer;
 }
 
+// ===== 映像＋音声の MP4 コンテナの組み立て（Ver 1.2 で追加） =====
+// H.264 の映像サンプル列と AAC フレーム列から MP4 コンテナを組み立てる（純粋関数）
+// video: {samples:[{data:Uint8Array, timestampUs, durationUs, isKey}], width, height, avcC:Uint8Array}
+// audio: null（映像のみ）または {frames:[Uint8Array], sampleRate, channels, asc:Uint8Array}
+// 戻り値: ArrayBuffer
+function cutterMuxMP4AV(video, audio){
+  if(!video || !video.samples || !video.samples.length) throw new Error("映像サンプルがありません");
+  if(!video.avcC || !video.avcC.length) throw new Error("映像のデコーダ設定（avcC）がありません");
+  const VT=90000; // 映像トラックのタイムスケール
+  function U32(v){ return [(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]; }
+  function U16(v){ return [(v>>>8)&255, v&255]; }
+  function S4(s){ const r=[]; for(let i=0;i<4;i++) r.push(s.charCodeAt(i)); return r; }
+  function box(type, payload){ return U32(8+payload.length).concat(S4(type), payload); }
+  function full(type, flags, payload){
+    return box(type, [0,(flags>>16)&255,(flags>>8)&255,flags&255].concat(payload));
+  }
+  function cat(){
+    let r=[]; for(let i=0;i<arguments.length;i++) r=r.concat(arguments[i]); return r;
+  }
+  const MATRIX=[0x00010000,0,0, 0,0x00010000,0, 0,0,0x40000000];
+  function matrixBytes(){ let r=[]; for(let i=0;i<MATRIX.length;i++) r=r.concat(U32(MATRIX[i])); return r; }
+  function usToUnits(us, ts){ return Math.round(us*ts/1000000); }
+
+  // ---- 映像サンプルのタイミング整理（デコード順に届く前提） ----
+  const vs=video.samples;
+  const nv=vs.length;
+  const baseTs=vs[0].timestampUs||0;
+  const vDurU=[], vCttsU=[];
+  let dtsUs=0, vTotalUs=0;
+  for(let i=0;i<nv;i++){
+    const durUs=Math.max(1, Math.round(vs[i].durationUs||0));
+    const ptsUs=Math.max(0, Math.round((vs[i].timestampUs||0)-baseTs));
+    const durU=Math.max(1, usToUnits(durUs, VT));
+    const dtsU=usToUnits(dtsUs, VT);
+    const ptsU=usToUnits(ptsUs, VT);
+    vDurU.push(durU);
+    vCttsU.push(Math.max(0, ptsU-dtsU));
+    dtsUs+=durUs; vTotalUs+=durUs;
+  }
+  const vDurUnits=vDurU.reduce(function(a,b){ return a+b; }, 0);
+  const vDurMs=Math.round(vTotalUs/1000);
+  let vBytes=0; for(let i=0;i<nv;i++) vBytes+=vs[i].data.length;
+
+  // ---- 音声 ----
+  let aFrames=null, aSr=0, aCh=0, aAsc=null, aBytes=0, aTotalSamples=0, aDurMs=0;
+  if(audio){
+    aFrames=audio.frames; aSr=audio.sampleRate; aCh=audio.channels; aAsc=audio.asc;
+    aTotalSamples=aFrames.length*1024;
+    aDurMs=Math.round(aTotalSamples/aSr*1000);
+    for(let i=0;i<aFrames.length;i++) aBytes+=aFrames[i].length;
+  }
+
+  // ---- 配置（ftyp → mdat（映像チャンク→音声チャンク）→ moov） ----
+  const ftyp=box("ftyp", cat(S4("isom"), U32(0x200), S4("isom"), S4("iso2"), S4("avc1"), S4("mp41")));
+  const vChunkOff=ftyp.length+8;
+  const aChunkOff=vChunkOff+vBytes;
+
+  function dinfBox(){
+    const dref=full("dref", 0, cat(U32(1), full("url ", 1, [])));
+    return box("dinf", dref);
+  }
+  function rle(values){
+    const out=[];
+    for(let i=0;i<values.length;i++){
+      if(out.length && out[out.length-1][1]===values[i]) out[out.length-1][0]++;
+      else out.push([1, values[i]]);
+    }
+    return out;
+  }
+
+  // ---- 映像トラック ----
+  function videoTrak(){
+    const avcCBox=box("avcC", Array.prototype.slice.call(video.avcC));
+    const compName=[0]; while(compName.length<32) compName.push(0);
+    const avc1Fields=cat(
+      [0,0,0,0,0,0], U16(1),
+      U16(0), U16(0), U32(0), U32(0), U32(0),
+      U16(video.width), U16(video.height),
+      U32(0x00480000), U32(0x00480000),
+      U32(0), U16(1), compName,
+      U16(0x0018), [0xFF,0xFF],
+      avcCBox
+    );
+    const avc1Entry=cat(U32(8+avc1Fields.length), S4("avc1"), avc1Fields);
+    const stsd=full("stsd", 0, cat(U32(1), avc1Entry));
+    let sttsBody=cat(U32(0)); // 後で件数を入れる
+    const sttsRle=rle(vDurU);
+    sttsBody=cat(U32(sttsRle.length));
+    for(const e of sttsRle) sttsBody=sttsBody.concat(cat(U32(e[0]), U32(e[1])));
+    const stts=full("stts", 0, sttsBody);
+    let stss=null;
+    const keyIdx=[];
+    for(let i=0;i<nv;i++) if(vs[i].isKey) keyIdx.push(i+1);
+    if(keyIdx.length && keyIdx.length<nv){
+      let b=cat(U32(keyIdx.length));
+      for(const k of keyIdx) b=b.concat(U32(k));
+      stss=full("stss", 0, b);
+    }
+    let ctts=null;
+    if(vCttsU.some(function(v){ return v>0; })){
+      const crle=rle(vCttsU);
+      let b=cat(U32(crle.length));
+      for(const e of crle) b=b.concat(cat(U32(e[0]), U32(e[1])));
+      ctts=full("ctts", 0, b);
+    }
+    const stsc=full("stsc", 0, cat(U32(1), U32(1), U32(nv), U32(1)));
+    let stszBody=cat(U32(0), U32(nv));
+    for(let i=0;i<nv;i++) stszBody=stszBody.concat(U32(vs[i].data.length));
+    const stsz=full("stsz", 0, stszBody);
+    const stco=full("stco", 0, cat(U32(1), U32(vChunkOff)));
+    let stblParts=cat(stsd, stts);
+    if(stss) stblParts=stblParts.concat(stss);
+    if(ctts) stblParts=stblParts.concat(ctts);
+    stblParts=stblParts.concat(cat(stsc, stsz, stco));
+    const stbl=box("stbl", stblParts);
+    const vmhd=full("vmhd", 1, cat(U16(0), U16(0), U16(0), U16(0)));
+    const minf=box("minf", cat(vmhd, dinfBox(), stbl));
+    const mdhd=full("mdhd", 0, cat(U32(0), U32(0), U32(VT), U32(vDurUnits), U16(0x55C4), U16(0)));
+    const hdlr=full("hdlr", 0, cat(U32(0), S4("vide"), U32(0), U32(0), U32(0),
+      [0x56,0x69,0x64,0x65,0x6F,0x48,0x61,0x6E,0x64,0x6C,0x65,0x72,0x00])); // "VideoHandler\0"
+    const mdia=box("mdia", cat(mdhd, hdlr, minf));
+    const tkhd=full("tkhd", 7, cat(U32(0), U32(0), U32(1), U32(0), U32(vDurMs),
+      U32(0), U32(0), U16(0), U16(0), U16(0), U16(0), matrixBytes(),
+      U32(video.width*65536), U32(video.height*65536)));
+    return box("trak", cat(tkhd, mdia));
+  }
+
+  // ---- 音声トラック（cutterMuxMP4 と同じ構成） ----
+  function audioTrak(){
+    const n=aFrames.length;
+    const dsi=[0x05, aAsc.length].concat(Array.prototype.slice.call(aAsc));
+    const dcc=[0x04, 13+dsi.length, 0x40, 0x15, 0,0,0].concat(U32(0), U32(0), dsi);
+    const slc=[0x06, 1, 0x02];
+    const esBody=cat(U16(2), [0], dcc, slc);
+    const esds=full("esds", 0, [0x03, esBody.length].concat(esBody));
+    const mp4aFields=cat(
+      [0,0,0,0,0,0], U16(1),
+      U16(0), U16(0), U32(0),
+      U16(aCh), U16(16), U16(0), U16(0),
+      U32(aSr*65536),
+      esds
+    );
+    const mp4aEntry=cat(U32(8+mp4aFields.length), S4("mp4a"), mp4aFields);
+    const stsd=full("stsd", 0, cat(U32(1), mp4aEntry));
+    const stts=full("stts", 0, cat(U32(1), U32(n), U32(1024)));
+    const stsc=full("stsc", 0, cat(U32(1), U32(1), U32(n), U32(1)));
+    let stszBody=cat(U32(0), U32(n));
+    for(let i=0;i<n;i++) stszBody=stszBody.concat(U32(aFrames[i].length));
+    const stsz=full("stsz", 0, stszBody);
+    const stco=full("stco", 0, cat(U32(1), U32(aChunkOff)));
+    const stbl=box("stbl", cat(stsd, stts, stsc, stsz, stco));
+    const smhd=full("smhd", 0, [0,0,0,0]);
+    const minf=box("minf", cat(smhd, dinfBox(), stbl));
+    const mdhd=full("mdhd", 0, cat(U32(0), U32(0), U32(aSr), U32(aTotalSamples), U16(0x55C4), U16(0)));
+    const hdlr=full("hdlr", 0, cat(U32(0), S4("soun"), U32(0), U32(0), U32(0),
+      [0x53,0x6F,0x75,0x6E,0x64,0x48,0x61,0x6E,0x64,0x6C,0x65,0x00])); // "SoundHandle\0"
+    const mdia=box("mdia", cat(mdhd, hdlr, minf));
+    const tkhd=full("tkhd", 7, cat(U32(0), U32(0), U32(2), U32(0), U32(aDurMs),
+      U32(0), U32(0), U16(0), U16(0), U16(0x0100), U16(0), matrixBytes(), U32(0), U32(0)));
+    return box("trak", cat(tkhd, mdia));
+  }
+
+  const movieDurMs=Math.max(vDurMs, aDurMs);
+  const mvhd=full("mvhd", 0, cat(U32(0), U32(0), U32(1000), U32(movieDurMs), U32(0x00010000), U16(0x0100), U16(0),
+    U32(0), U32(0), matrixBytes(), U32(0), U32(0), U32(0), U32(0), U32(0), U32(0), U32(audio?3:2)));
+  let moovParts=cat(mvhd, videoTrak());
+  if(audio) moovParts=moovParts.concat(audioTrak());
+  const moov=box("moov", moovParts);
+
+  const head=ftyp.concat(U32(8+vBytes+aBytes), S4("mdat"));
+  const out=new Uint8Array(head.length+vBytes+aBytes+moov.length);
+  out.set(head, 0);
+  let off=head.length;
+  for(let i=0;i<nv;i++){ out.set(vs[i].data, off); off+=vs[i].data.length; }
+  if(audio) for(let i=0;i<aFrames.length;i++){ out.set(aFrames[i], off); off+=aFrames[i].length; }
+  out.set(moov, off);
+  return out.buffer;
+}
+
 /*__CORE_END__*/
 </script>
 <script>
@@ -871,12 +1074,20 @@ let peaks=null;
 let srcNode=null, playing=false, playFrom=0, playStartCtx=0, playEnd=null, loopMode=false, rafId=null;
 let segments=[], segSeq=0;
 let candidates=[];
+// ---- 動画まわりの状態（Ver 1.2） ----
+const videoEl=$("videoPrev");
+let mediaKind="audio";           // "audio" | "video"
+let videoObjUrl=null;            // 読み込んだ動画の Object URL
+let videoMeta={width:0, height:0};
+let videoFast={ok:false, reason:"確認前"};  // WebCodecs 高速書き出しの可否
+let videoExporting=false;
 
 function fmt(t){ return (Math.round(t*100)/100).toFixed(2); }
 function ensureCtx(){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; }
 function duration(){ return buffer?buffer.duration:0; }
 function currentPos(){
   if(!buffer) return 0;
+  if(mediaKind==="video") return Math.max(0, Math.min(duration(), videoEl.currentTime||0));
   if(playing) return Math.min(duration(), playFrom + (actx.currentTime - playStartCtx));
   return sel.start;
 }
@@ -889,16 +1100,69 @@ fileInput.addEventListener("change", function(){ if(fileInput.files[0]) loadFile
 ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
 drop.addEventListener("drop", function(e){ const f=e.dataTransfer.files[0]; if(f) loadFile(f); });
 
+function isVideoFile(file){
+  if(file.type && file.type.indexOf("video/")===0) return true;
+  return /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(file.name||"");
+}
+// 動画のメタデータ（幅・高さ・長さ）を一時要素で先に読む。読めなければ null
+function probeVideo(url){
+  return new Promise(function(resolve){
+    const v=document.createElement("video");
+    v.preload="metadata"; v.muted=true; v.playsInline=true;
+    const to=setTimeout(function(){ cleanup(); resolve(null); }, 8000);
+    function cleanup(){ clearTimeout(to); try{ v.removeAttribute("src"); v.load(); }catch(e){} }
+    v.addEventListener("loadedmetadata", function(){
+      const meta={width:v.videoWidth||0, height:v.videoHeight||0, duration:v.duration||0};
+      cleanup();
+      resolve((meta.width>0&&meta.height>0)?meta:null);
+    });
+    v.addEventListener("error", function(){ cleanup(); resolve(null); });
+    v.src=url;
+  });
+}
+function detachVideoPreview(){
+  mediaKind="audio"; videoMeta={width:0, height:0}; videoFast={ok:false, reason:"確認前"};
+  try{ videoEl.pause(); }catch(e){}
+  videoEl.removeAttribute("src"); try{ videoEl.load(); }catch(e){}
+  if(videoObjUrl){ URL.revokeObjectURL(videoObjUrl); videoObjUrl=null; }
+  $("videoWrap").style.display="none";
+  $("videoBox").style.display="none";
+}
+function attachVideoPreview(url, meta){
+  mediaKind="video"; videoObjUrl=url; videoMeta=meta;
+  videoEl.src=url;
+  $("videoWrap").style.display="";
+  $("videoBox").style.display="";
+  checkVideoFastSupport();
+  updateVideoMethodNote();
+}
 async function loadFile(file){
   $("loadErr").textContent="";
+  const videoCand=isVideoFile(file);
+  let url=null, meta=null;
+  if(videoCand){
+    url=URL.createObjectURL(file);
+    meta=await probeVideo(url);
+  }
   try{
     ensureCtx();
     const ab=await file.arrayBuffer();
     const buf=await actx.decodeAudioData(ab);
+    detachVideoPreview();
     setBuffer(buf, file.name.replace(/\.[^.]+$/,"")||"audio");
-    $("fileInfo").textContent="ファイル名："+file.name+"／長さ "+fmt(buf.duration)+" 秒／"+buf.sampleRate+" Hz／"+buf.numberOfChannels+" ch";
+    let info="ファイル名："+file.name+"／長さ "+fmt(buf.duration)+" 秒／"+buf.sampleRate+" Hz／"+buf.numberOfChannels+" ch";
+    if(meta){
+      attachVideoPreview(url, meta);
+      info+="／映像 "+meta.width+"×"+meta.height;
+    }else if(url){
+      URL.revokeObjectURL(url);
+    }
+    $("fileInfo").textContent=info;
   }catch(err){
-    $("loadErr").textContent="このファイルは読み込めませんでした。ブラウザで再生できる形式の音声ファイルをお試しください。";
+    if(url) URL.revokeObjectURL(url);
+    $("loadErr").textContent=videoCand
+      ? "このファイルは読み込めませんでした。ブラウザで再生できる形式の動画・音声ファイルをお試しください（動画の音声トラックを取り出せない形式のことがあります）。"
+      : "このファイルは読み込めませんでした。ブラウザで再生できる形式の音声ファイルをお試しください。";
   }
 }
 function setBuffer(buf, name){
@@ -979,21 +1243,46 @@ canvas.addEventListener("pointerup", function(e){
 function play(from, to, loop){
   if(!buffer) return;
   ensureCtx(); stopPlay(true);
-  srcNode=actx.createBufferSource(); srcNode.buffer=buffer;
-  srcNode.connect(actx.destination);
-  playFrom=from; playStartCtx=actx.currentTime; playEnd=(to==null?duration():to); loopMode=!!loop;
+  playFrom=from; playEnd=(to==null?duration():to); loopMode=!!loop;
   playing=true;
-  srcNode.start(0, from);
+  if(mediaKind==="video"){
+    // 動画はプレビュー要素そのものを再生エンジンにして、映像と音を同期させる
+    try{
+      if(Math.abs((videoEl.currentTime||0)-from)>0.03) videoEl.currentTime=from;
+      const p=videoEl.play(); if(p&&p.catch) p.catch(function(){});
+    }catch(e){}
+  }else{
+    srcNode=actx.createBufferSource(); srcNode.buffer=buffer;
+    srcNode.connect(actx.destination);
+    playStartCtx=actx.currentTime;
+    srcNode.start(0, from);
+  }
   $("btnPlay").textContent="⏸ 一時停止";
   tick();
 }
 function stopPlay(silent){
   if(srcNode){ try{ srcNode.onended=null; srcNode.stop(); }catch(e){} srcNode=null; }
+  if(mediaKind==="video"){ try{ videoEl.pause(); }catch(e){} }
   playing=false; loopMode=false;
   if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
   if(!silent) $("btnPlay").textContent="▶ 再生";
   draw();
 }
+// プレビュー要素側の操作（コントロールの再生・一時停止）とも状態をそろえる
+videoEl.addEventListener("play", function(){
+  if(!buffer || mediaKind!=="video" || playing) return;
+  playing=true; playEnd=duration(); loopMode=false;
+  $("btnPlay").textContent="⏸ 一時停止";
+  tick();
+});
+videoEl.addEventListener("pause", function(){
+  if(mediaKind!=="video") return;
+  // 自前の play() 直後に届く pause イベントと競合しないよう、少し置いてから状態を確認する
+  setTimeout(function(){
+    if(mediaKind==="video" && playing && videoEl.paused){ stopPlay(); updateTimeDisp(currentPos()); }
+  }, 0);
+});
+videoEl.addEventListener("seeked", function(){ if(!playing) draw(); });
 function tick(){
   if(!playing) return;
   const pos=currentPos();
@@ -1120,7 +1409,14 @@ function renderSegs(){
     const bDel=document.createElement("button"); bDel.textContent="削除";
     bDel.addEventListener("click", function(){ segments.splice(idx,1); renderSegs(); });
     div.appendChild(tm); div.appendChild(name); div.appendChild(ext);
-    div.appendChild(bPlay); div.appendChild(bExp); div.appendChild(bDel);
+    div.appendChild(bPlay); div.appendChild(bExp);
+    if(mediaKind==="video"){
+      const bVid=document.createElement("button"); bVid.textContent="映像で書き出し";
+      bVid.disabled=videoExporting;
+      bVid.addEventListener("click", function(){ exportSegmentVideo(sg); });
+      div.appendChild(bVid);
+    }
+    div.appendChild(bDel);
     box.appendChild(div);
   });
 }
@@ -1217,8 +1513,8 @@ function ascFor(sr, ch){
   const v=((2&31)<<11) | ((fi&15)<<7) | ((ch&15)<<3);
   return new Uint8Array([(v>>8)&255, v&255]);
 }
-// WebCodecs で AAC に変換し、MP4（M4A）に詰める。dataFormat は "f32"（f32-planar）か "s16"
-async function encodeM4ABytes(startSec, endSec, kbps, dataFormat){
+// WebCodecs で AAC に変換してフレーム列だけを返す（M4A と映像つき MP4 で共用）。dataFormat は "f32"（f32-planar）か "s16"
+async function encodeAACChunks(startSec, endSec, kbps, dataFormat){
   const sr=buffer.sampleRate;
   const numCh=Math.min(2, channels.length);
   const cfg={codec:"mp4a.40.2", sampleRate:sr, numberOfChannels:numCh, bitrate:kbps*1000};
@@ -1268,10 +1564,15 @@ async function encodeM4ABytes(startSec, endSec, kbps, dataFormat){
   }
   await enc.flush();
   enc.close();
-  if(encErr) throw new Error("M4A への変換でエラーが発生しました："+(encErr.message||encErr));
-  if(!chunks.length) throw new Error("M4A への変換結果が空でした");
+  if(encErr) throw new Error("AAC への変換でエラーが発生しました："+(encErr.message||encErr));
+  if(!chunks.length) throw new Error("AAC への変換結果が空でした");
   if(!asc) asc=ascFor(sr, numCh);
-  return cutterMuxMP4(chunks, {sampleRate:sr, channels:numCh, asc:asc});
+  return {frames:chunks, sampleRate:sr, channels:numCh, asc:asc};
+}
+// WebCodecs で AAC に変換し、MP4（M4A）に詰める
+async function encodeM4ABytes(startSec, endSec, kbps, dataFormat){
+  const r=await encodeAACChunks(startSec, endSec, kbps, dataFormat);
+  return cutterMuxMP4(r.frames, {sampleRate:r.sampleRate, channels:r.channels, asc:r.asc});
 }
 async function encodeM4AWithFallback(startSec, endSec, kbps){
   try{
@@ -1281,6 +1582,255 @@ async function encodeM4AWithFallback(startSec, endSec, kbps){
     catch(e2){ throw e1; }
   }
 }
+async function encodeAACChunksWithFallback(startSec, endSec, kbps){
+  try{
+    return await encodeAACChunks(startSec, endSec, kbps, "f32");
+  }catch(e1){
+    try{ return await encodeAACChunks(startSec, endSec, kbps, "s16"); }
+    catch(e2){ throw e1; }
+  }
+}
+
+// ---------- 映像つき書き出し（Ver 1.2） ----------
+function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function waitEvent(el, name, timeoutMs){
+  return new Promise(function(resolve, reject){
+    const to=setTimeout(function(){ cleanup(); reject(new Error("メディアの読み込みがタイムアウトしました")); }, timeoutMs||8000);
+    function onEv(){ cleanup(); resolve(); }
+    function onErr(){ cleanup(); reject(new Error("メディアの読み込みでエラーが発生しました")); }
+    function cleanup(){ clearTimeout(to); el.removeEventListener(name, onEv); el.removeEventListener("error", onErr); }
+    el.addEventListener(name, onEv); el.addEventListener("error", onErr);
+  });
+}
+// 高速書き出し（WebCodecs）が使えるかを、開いている動画の大きさで判定する
+async function checkVideoFastSupport(){
+  videoFast={ok:false, reason:"確認中"};
+  updateVideoMethodNote();
+  if(typeof VideoEncoder==="undefined" || typeof AudioEncoder==="undefined"){
+    videoFast={ok:false, reason:"WebCodecs が使えません"};
+    updateVideoMethodNote(); return;
+  }
+  const w=videoMeta.width||320, h=videoMeta.height||240;
+  const bitrate=Math.min(12000000, Math.max(400000, Math.round(w*h*4)));
+  let codec=null;
+  const candidates=["avc1.640028","avc1.4d4028","avc1.420028"];
+  for(let i=0;i<candidates.length;i++){
+    try{
+      const s=await VideoEncoder.isConfigSupported({codec:candidates[i], width:w, height:h, bitrate:bitrate, framerate:30, avc:{format:"avc"}});
+      if(s.supported){ codec=candidates[i]; break; }
+    }catch(e){}
+  }
+  if(!codec){ videoFast={ok:false, reason:"H.264 の映像エンコードに未対応です"}; updateVideoMethodNote(); return; }
+  let aacOk=false;
+  try{
+    const s=await AudioEncoder.isConfigSupported({codec:"mp4a.40.2", sampleRate:44100, numberOfChannels:2, bitrate:128000});
+    aacOk=!!s.supported;
+  }catch(e){}
+  if(!aacOk){ videoFast={ok:false, codec:codec, reason:"AAC の音声エンコードに未対応です"}; updateVideoMethodNote(); return; }
+  videoFast={ok:true, codec:codec, reason:""};
+  updateVideoMethodNote();
+}
+function updateVideoMethodNote(){
+  const el=$("vidMethodNote");
+  if(mediaKind!=="video"){ el.textContent=""; }
+  else if(videoFast.ok){
+    el.textContent="高速な映像書き出し（WebCodecs／MP4）が使えます。区間を映像つき MP4 で書き出します。";
+  }else{
+    el.textContent="このブラウザでは高速な映像書き出し（WebCodecs）に未対応のため、実時間キャプチャで書き出します。区間の長さと同じくらい時間がかかり、書き出し中は映像と音が流れます。形式はブラウザによって MP4 または WebM になり、中身のコーデックもブラウザによって変わります。（理由："+videoFast.reason+"）";
+  }
+  $("btnExportSelVideo").disabled=!(mediaKind==="video"&&buffer&&!videoExporting);
+}
+// 指定時刻へシークして、そのフレームを canvas に描き、実際のメディア時刻を返す
+function seekGrabFrame(v, canvas, cx, t){
+  return new Promise(function(resolve){
+    let done=false;
+    function finish(mt){ if(done) return; done=true; clearTimeout(to); resolve(mt); }
+    const to=setTimeout(function(){
+      if(v.readyState>=2){ try{ cx.drawImage(v,0,0,canvas.width,canvas.height); finish(v.currentTime); }catch(e){ finish(null); } }
+      else finish(null);
+    }, 2500);
+    if(typeof v.requestVideoFrameCallback==="function"){
+      v.requestVideoFrameCallback(function(now, metadata){
+        if(done) return;
+        try{ cx.drawImage(v,0,0,canvas.width,canvas.height); }catch(e){ finish(null); return; }
+        finish(metadata.mediaTime);
+      });
+    }else{
+      const onSeek=function(){ v.removeEventListener("seeked", onSeek); if(done) return;
+        try{ cx.drawImage(v,0,0,canvas.width,canvas.height); finish(v.currentTime); }catch(e){ finish(null); } };
+      v.addEventListener("seeked", onSeek);
+    }
+    try{ v.currentTime=t; }catch(e){ finish(null); }
+  });
+}
+// 第一方式：WebCodecs（H.264＋AAC）で高速に MP4 を作る
+async function exportVideoFastBlob(startSec, endSec, kbps, onProg){
+  const w=videoMeta.width, h=videoMeta.height;
+  if(!w||!h) throw new Error("映像の大きさが分かりません");
+  if(!videoObjUrl) throw new Error("動画ファイルが開かれていません");
+  const codec=videoFast.codec||"avc1.640028";
+  const bitrate=Math.min(12000000, Math.max(400000, Math.round(w*h*4)));
+  // 音声（AAC）を先に用意する。失敗したら高速方式は使えない
+  const aac=await encodeAACChunksWithFallback(startSec, endSec, kbps);
+  const xv=document.createElement("video");
+  xv.muted=true; xv.playsInline=true; xv.preload="auto"; xv.src=videoObjUrl;
+  try{
+    await waitEvent(xv, "loadedmetadata", 8000);
+    const canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h;
+    const cx=canvas.getContext("2d");
+    const samples=[]; let avcC=null; let encErr=null;
+    const venc=new VideoEncoder({
+      output:function(chunk, meta){
+        if(!avcC && meta && meta.decoderConfig && meta.decoderConfig.description){
+          try{ avcC=new Uint8Array(meta.decoderConfig.description); }catch(e){}
+        }
+        const b=new Uint8Array(chunk.byteLength); chunk.copyTo(b);
+        samples.push({data:b, timestampUs:chunk.timestamp, durationUs:chunk.duration||0, isKey:chunk.type==="key"});
+      },
+      error:function(e){ encErr=e; }
+    });
+    venc.configure({codec:codec, width:w, height:h, bitrate:bitrate, framerate:30, avc:{format:"avc"}});
+    let fpsEst=30;
+    const keyEvery=60;
+    let t=startSec, lastMt=-1, firstMt=-1, frameCount=0;
+    const rangeLen=Math.max(0.01, endSec-startSec);
+    while(t<endSec-0.002){
+      const mt=await seekGrabFrame(xv, canvas, cx, t);
+      if(mt===null||encErr) break;
+      if(lastMt>=0 && mt<=lastMt+0.0005){ t=mt+1/Math.max(1,fpsEst); continue; }
+      if(firstMt<0) firstMt=mt;
+      else if(frameCount===1){ const d=mt-firstMt; if(d>0.005&&d<0.5) fpsEst=Math.min(60, Math.max(5, 1/d)); }
+      const vf=new VideoFrame(canvas, {timestamp:Math.round((mt-startSec)*1000000), duration:Math.round(1000000/Math.max(1,fpsEst))});
+      venc.encode(vf, {keyFrame:(frameCount%keyEvery)===0});
+      vf.close();
+      frameCount++; lastMt=mt;
+      if(onProg) onProg(Math.min(1, Math.max(0,(mt-startSec)/rangeLen)));
+      while(venc.encodeQueueSize>8 && !encErr){ await sleepMs(10); }
+      t=mt + (1/Math.max(1,fpsEst))*0.6;
+    }
+    await venc.flush();
+    try{ venc.close(); }catch(e){}
+    if(encErr) throw new Error("映像の変換でエラーが発生しました："+(encErr.message||encErr));
+    if(!samples.length) throw new Error("映像のフレームを取り出せませんでした");
+    if(!avcC) throw new Error("映像のデコーダ設定（avcC）が得られませんでした");
+    for(let i=0;i<samples.length;i++){
+      if(!samples[i].durationUs){
+        const nextUs=(i+1<samples.length) ? samples[i+1].timestampUs
+          : Math.round((endSec-startSec)*1000000);
+        samples[i].durationUs=Math.max(1, nextUs-samples[i].timestampUs);
+      }
+    }
+    const ab=cutterMuxMP4AV(
+      {samples:samples, width:w, height:h, avcC:avcC},
+      {frames:aac.frames, sampleRate:aac.sampleRate, channels:aac.channels, asc:aac.asc}
+    );
+    return new Blob([ab], {type:"video/mp4"});
+  }finally{
+    try{ xv.removeAttribute("src"); xv.load(); }catch(e){}
+  }
+}
+// フォールバック：MediaRecorder で実時間キャプチャする
+async function exportVideoRecorderBlob(startSec, endSec, onProg){
+  if(!videoObjUrl) throw new Error("動画ファイルが開かれていません");
+  if(typeof MediaRecorder==="undefined") throw new Error("このブラウザでは映像の録画書き出し（MediaRecorder）に未対応です");
+  const mimeCandidates=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  let mime="";
+  for(let i=0;i<mimeCandidates.length;i++){ if(MediaRecorder.isTypeSupported(mimeCandidates[i])){ mime=mimeCandidates[i]; break; } }
+  if(!mime) throw new Error("このブラウザでは映像の録画書き出し（MediaRecorder）に未対応です");
+  const ext=(mime.indexOf("mp4")>=0)?"mp4":"webm";
+  const rv=$("videoRec");
+  stopPlay();
+  videoEl.style.display="none"; rv.style.display=""; $("recCap").style.display="";
+  try{
+    rv.src=videoObjUrl;
+    await waitEvent(rv, "loadedmetadata", 8000);
+    rv.currentTime=startSec;
+    await waitEvent(rv, "seeked", 8000);
+    const stream=(typeof rv.captureStream==="function") ? rv.captureStream()
+      : (typeof rv.mozCaptureStream==="function" ? rv.mozCaptureStream() : null);
+    if(!stream) throw new Error("映像のキャプチャに未対応です");
+    const rec=new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:2500000, audioBitsPerSecond:128000});
+    const parts=[];
+    rec.ondataavailable=function(e){ if(e.data&&e.data.size) parts.push(e.data); };
+    const stopped=new Promise(function(res){ rec.onstop=res; });
+    rec.start(200);
+    await rv.play();
+    const rangeLen=Math.max(0.01, endSec-startSec);
+    await new Promise(function(res){
+      const iv=setInterval(function(){
+        if(onProg) onProg(Math.min(1, Math.max(0,(rv.currentTime-startSec)/rangeLen)));
+        if(rv.currentTime>=endSec-0.02 || rv.ended){ clearInterval(iv); res(); }
+      }, 100);
+    });
+    try{ rv.pause(); }catch(e){}
+    rec.stop();
+    await stopped;
+    if(!parts.length) throw new Error("録画データが空でした");
+    // 指定した形式と実際のコンテナが違うブラウザがあるため、中身のマジックで判定し直す
+    let blob=new Blob(parts, {type:mime.split(";")[0]});
+    const head=new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    let realExt=ext;
+    if(head[0]===0x1A && head[1]===0x45 && head[2]===0xDF && head[3]===0xA3) realExt="webm";
+    else if(head[4]===0x66 && head[5]===0x74 && head[6]===0x79 && head[7]===0x70) realExt="mp4";
+    if(realExt!==ext) blob=new Blob(parts, {type:(realExt==="mp4" ? "video/mp4" : "video/webm")});
+    return {blob:blob, ext:realExt};
+  }finally{
+    rv.style.display="none"; $("recCap").style.display="none"; videoEl.style.display="";
+    try{ rv.pause(); rv.removeAttribute("src"); rv.load(); }catch(e){}
+  }
+}
+// 高速方式→（失敗したら）実時間方式、の順に試す
+async function exportVideoBlob(startSec, endSec, kbps, onProg){
+  if(videoFast.ok){
+    try{
+      const blob=await exportVideoFastBlob(startSec, endSec, kbps, onProg);
+      return {blob:blob, ext:"mp4", method:"fast"};
+    }catch(e){
+      if(onProg) onProg(0);
+      const r=await exportVideoRecorderBlob(startSec, endSec, onProg);
+      r.method="recorder-after-fast-failed"; r.fastError=e;
+      return r;
+    }
+  }
+  const r=await exportVideoRecorderBlob(startSec, endSec, onProg);
+  r.method="recorder";
+  return r;
+}
+function setVideoProgress(p){
+  if(p<0){ $("vidProgWrap").style.display="none"; $("vidProgBar").style.width="0"; }
+  else{ $("vidProgWrap").style.display=""; $("vidProgBar").style.width=Math.round(p*100)+"%"; }
+}
+async function exportSegmentVideo(sg){
+  if(videoExporting || mediaKind!=="video" || !buffer) return;
+  videoExporting=true;
+  const kbps=parseInt($("brSel").value, 10)||192;
+  $("btnExportSelVideo").disabled=true;
+  renderSegs();
+  setVideoProgress(0);
+  $("vidBusy").textContent="映像を書き出し中…（"+fmt(sg.start)+" 〜 "+fmt(sg.end)+" 秒）";
+  try{
+    const r=await exportVideoBlob(sg.start, sg.end, kbps, function(p){ setVideoProgress(p); });
+    downloadBlob(r.blob, sg.name+"."+r.ext);
+    if(r.method==="recorder-after-fast-failed"){
+      $("vidBusy").textContent="高速書き出しに失敗したため、実時間キャプチャで書き出しました。（理由："+((r.fastError&&r.fastError.message)||r.fastError)+"）";
+    }else{
+      $("vidBusy").textContent="映像の書き出しが終わりました（"+(r.method==="fast" ? "高速書き出し・MP4" : "実時間キャプチャ・"+r.ext.toUpperCase())+"）。";
+    }
+  }catch(e){
+    alert("映像の書き出しに失敗しました："+e.message);
+    $("vidBusy").textContent="";
+  }finally{
+    videoExporting=false;
+    setVideoProgress(-1);
+    updateVideoMethodNote();
+    renderSegs();
+  }
+}
+$("btnExportSelVideo").addEventListener("click", function(){
+  if(!buffer || mediaKind!=="video") return;
+  if(sel.end-sel.start<0.01){ alert("範囲が短すぎます。開始と終了を指定してください。"); return; }
+  exportSegmentVideo({start:sel.start, end:sel.end, name:baseName+"_video"});
+});
 
 // テスト・保守用フック（通常の利用では使いません）
 window.__cutter={
@@ -1291,8 +1841,31 @@ window.__cutter={
   encodeMP3:function(a,b,k){ return buffer?encodeMP3Bytes(a,b,k||192):null; },
   encodeM4A:function(a,b,k){ return buffer?encodeM4AWithFallback(a,b,k||192):null; },
   muxMP4:cutterMuxMP4,
+  muxMP4AV:cutterMuxMP4AV,
   getM4ASupport:function(){ return m4aSupport; },
-  getExportFmt:function(){ return exportFmt; }
+  getExportFmt:function(){ return exportFmt; },
+  loadFile:loadFile,
+  getMediaKind:function(){ return mediaKind; },
+  getVideoMeta:function(){ return videoMeta; },
+  getVideoFast:function(){ return videoFast; },
+  getVideoState:function(){
+    return {kind:mediaKind, previewShown:$("videoWrap").style.display!=="none",
+      videoBoxShown:$("videoBox").style.display!=="none",
+      videoReady:videoEl.readyState, videoW:videoEl.videoWidth, videoH:videoEl.videoHeight,
+      methodNote:$("vidMethodNote").textContent};
+  },
+  playRange:function(a,b,loop){ play(a,b,!!loop); },
+  getPos:function(){ return currentPos(); },
+  isPlaying:function(){ return playing; },
+  exportVideoData:async function(a,b,k){
+    if(mediaKind!=="video") return null;
+    const r=await exportVideoBlob(a, b, k||192, null);
+    const u8=new Uint8Array(await r.blob.arrayBuffer());
+    let bin="";
+    for(let i=0;i<u8.length;i+=32768) bin+=String.fromCharCode.apply(null, u8.subarray(i, i+32768));
+    return {ext:r.ext, method:r.method, type:r.blob.type, size:r.blob.size,
+      fastError:r.fastError?String(r.fastError.message||r.fastError):null, base64:btoa(bin)};
+  }
 };
 checkM4ASupport();
 draw();
