@@ -59,6 +59,12 @@
   .tag.rep{background:#e3f0e8;color:var(--ok)}
   .conf{font-size:12px;color:var(--ok);font-weight:700}
   .empty{color:var(--sub);font-size:13px;padding:6px 0}
+  .fileRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:5px 0;background:#fff}
+  .fileRow.cur{border-color:var(--accent);background:#fdf6e3}
+  .fileRow .fname{font-weight:700;font-size:14px;word-break:break-all}
+  .resultLine{font-size:13px;padding:2px 0}
+  .resultLine.ng{color:var(--warn)}
   #fileInfo{font-size:13px;color:var(--sub);margin-top:8px}
   .err{color:var(--warn);font-size:13px}
   ul.guide{margin:6px 0 0;padding-left:20px;font-size:13px}
@@ -76,11 +82,16 @@
   <h2>1. 音声・動画ファイルを開く</h2>
   <div id="drop">
     <p><strong>ここに音声・動画ファイルをドラッグ＆ドロップ</strong></p>
-    <p class="note">またはクリックしてファイルを選んでください（mp3 / m4a / wav などの音声、mp4 / webm / mov などの動画。ブラウザで再生できる形式）</p>
-    <input type="file" id="fileInput" accept="audio/*,video/*" style="display:none">
+    <p class="note">またはクリックしてファイルを選んでください（mp3 / m4a / wav などの音声、mp4 / webm / mov などの動画。ブラウザで再生できる形式）。<strong>複数のファイルをまとめて開くこともできます。</strong></p>
+    <input type="file" id="fileInput" accept="audio/*,video/*" multiple style="display:none">
   </div>
   <div id="fileInfo">まだファイルが開かれていません。</div>
   <div id="loadErr" class="err"></div>
+  <div id="fileListWrap" style="display:none">
+    <h3>開いているファイル</h3>
+    <div id="fileList"></div>
+    <p class="note">ファイルを切り替えても、それぞれの書き出しリスト・候補はそのファイルごとに残ります。開いたファイルはあとから追加もできます（ページを閉じるとすべて消えます）。</p>
+  </div>
 
   <div id="videoWrap" style="display:none">
     <video id="videoPrev" controls playsinline preload="auto"></video>
@@ -141,29 +152,29 @@
   <div id="videoBox" style="display:none">
     <h4>映像つき書き出し（動画ファイルを開いているとき）</h4>
     <div class="row">
-      <label>映像の形式
-        <select id="vidFmtSel">
-          <option value="mp4" id="vidFmtMp4" selected>MP4</option>
-          <option value="webm" id="vidFmtWebm">WebM</option>
-        </select>
-      </label>
+      <span>映像の形式（複数選べます）</span>
+      <label><input type="checkbox" id="vidChkMp4" checked> MP4</label>
+      <label><input type="checkbox" id="vidChkWebm"> WebM</label>
     </div>
     <p class="note" id="vidMethodNote">映像の書き出し方法を確認しています…</p>
     <div class="row">
       <button id="btnExportSelVideo" disabled>選択範囲を映像で書き出し</button>
       <span class="note">書き出しリストの各区間にも「映像」ボタンが出ます。</span>
     </div>
+    <div class="row">
+      <button id="btnExportAllVideo" disabled>リストの全区間を映像で書き出し</button>
+      <span class="note" id="vidBulkNote"></span>
+    </div>
+    <p class="note">一括書き出しでは、複数ファイルが続けてダウンロードされます。ブラウザに複数ファイルのダウンロード許可を求められたら、許可してください。</p>
     <div class="progress" id="vidProgWrap"><div id="vidProgBar"></div></div>
     <span id="vidBusy" class="note"></span>
+    <div id="vidResults"></div>
   </div>
   <div class="row">
-    <label>書き出し形式
-      <select id="fmtSel">
-        <option value="wav" selected>WAV（無劣化）</option>
-        <option value="mp3">MP3</option>
-        <option value="m4a" id="fmtM4aOpt">M4A（AAC）</option>
-      </select>
-    </label>
+    <span>書き出し形式（複数選べます）</span>
+    <label><input type="checkbox" id="fmtWav" value="wav" checked> WAV（無劣化）</label>
+    <label><input type="checkbox" id="fmtMp3" value="mp3"> MP3</label>
+    <label><input type="checkbox" id="fmtM4aOpt" value="m4a"> M4A（AAC）</label>
     <label id="brWrap" style="display:none">ビットレート
       <select id="brSel">
         <option value="128">128 kbps</option>
@@ -178,16 +189,18 @@
     <span class="note">ブラウザによっては、複数ファイルのダウンロード許可を求められることがあります。</span>
     <span id="expBusy" class="note"></span>
   </div>
+  <div id="expResults"></div>
   <h3>おしベルに入れるときの目安</h3>
   <ul class="guide">
     <li>書き出したファイルの<strong>名前が、そのままおしベルの表示名</strong>になります。分かりやすい名前を付けてください。</li>
     <li>メロディ用・放送用など、<strong>フォルダに分けて保存すると、おしベルではそのフォルダがグループ</strong>になります。</li>
-    <li>形式は WAV（無劣化）のほか、MP3・M4A（対応ブラウザのみ）も選べます。おしベルは どの形式もそのまま読み込めます。</li>
-    <li>動画ファイルを開いたときは、音声だけの書き出しに加えて、<strong>映像つきでも書き出せます（形式は MP4／WebM から選べます）</strong>。映像を見ながら場面の切り替わりで区切って、そのまま切り出すことができます。</li>
+    <li>形式は WAV（無劣化）のほか、MP3・M4A（対応ブラウザのみ）も選べます。<strong>複数の形式にチェックを入れると、選んだ形式すべてで書き出します。</strong>おしベルは どの形式もそのまま読み込めます。</li>
+    <li>動画ファイルを開いたときは、音声だけの書き出しに加えて、<strong>映像つきでも書き出せます（形式は MP4／WebM から選べます。複数選択もできます）</strong>。映像を見ながら場面の切り替わりで区切って、そのまま切り出すことができます。書き出しリストの全区間を映像でまとめて書き出すこともできます。</li>
+    <li>ファイルは複数まとめて開けます。上の「開いているファイル」から切り替えて作業でき、区間リストはファイルごとに残ります。</li>
   </ul>
 </section>
 
-<footer class="small">おしベルカッター Ver 1.2.1 ／ おしベルの companion ツールです。音声・映像の解析・変換はすべてお使いのブラウザの中で行われます。<br>
+<footer class="small">おしベルカッター Ver 1.3 ／ おしベルの companion ツールです。音声・映像の解析・変換はすべてお使いのブラウザの中で行われます。<br>
 MP3 の書き出しには lamejs（LAME MP3 エンコーダの JavaScript 移植、LGPL ライセンス）を使用しています。M4A や映像の書き出しはブラウザの WebCodecs 機能を使います（未対応のブラウザでは映像は実時間キャプチャで書き出します）。</footer>
 </div>
 
@@ -1421,10 +1434,125 @@ let videoObjUrl=null;            // 読み込んだ動画の Object URL
 let videoMeta={width:0, height:0};
 let videoFast={ok:false, reason:"確認前"};  // WebCodecs 高速書き出し（MP4）の可否
 let videoWebmFast={ok:false, vcodec:null, reason:"確認前"};  // WebCodecs 高速書き出し（WebM）の可否
-let videoFmt="mp4";              // 映像書き出しの形式（"mp4" | "webm"）
+let videoFmt="mp4";              // 映像書き出しの形式（互換用：選択中の先頭形式）
+let videoFmts=["mp4"];           // 映像書き出しの形式（複数選択可・Ver 1.3）
+const VIDEO_FMTS=["mp4","webm"];
+function selectedVideoFmts(){
+  return VIDEO_FMTS.filter(function(f){ return videoFmts.indexOf(f)>=0; });
+}
+function videoFastOkFor(f){ return f==="webm" ? videoWebmFast.ok : videoFast.ok; }
+function videoSupportPending(f){
+  const r=(f==="webm" ? videoWebmFast.reason : videoFast.reason);
+  return r==="確認中" || r==="確認前";
+}
+function videoCanExport(f){
+  return videoFastOkFor(f) || videoSupportPending(f) || (typeof MediaRecorder!=="undefined");
+}
 let sourceFile=null;             // 読み込んだ元のファイル（順次デコード用）
 let sourceIsMP4=false;           // 元ファイルが MP4 コンテナかどうか
 let videoExporting=false;
+
+// ---- 複数ファイル対応（Ver 1.3） ----
+// 開いたファイルごとにエントリを持ち、区間リスト・候補・選択範囲をファイルごとに保持する。
+// 上のグローバル変数群（buffer / segments など）は「いま作業中のエントリ」の写しとして使う。
+let fileEntries=[], curEntry=null, entrySeq=0;
+function makeEntry(name){
+  return {id:++entrySeq, name:name||"", baseName:"audio", file:null,
+    buffer:null, channels:null, mono:null, peaks:null,
+    segments:[], candidates:[], segSeq:0, sel:{start:0, end:0},
+    mediaKind:"audio", videoMeta:{width:0, height:0}, videoObjUrl:null,
+    sourceIsMP4:false, hasVideo:false, info:""};
+}
+// グローバル側の現在状態を作業中エントリへ書き戻す（切り替え・再描画の前に呼ぶ）
+function syncEntryFromGlobals(){
+  if(!curEntry) return;
+  curEntry.buffer=buffer; curEntry.channels=channels; curEntry.mono=mono; curEntry.peaks=peaks;
+  curEntry.baseName=baseName; curEntry.segments=segments; curEntry.candidates=candidates;
+  curEntry.segSeq=segSeq; curEntry.sel={start:sel.start, end:sel.end};
+  curEntry.mediaKind=mediaKind; curEntry.videoMeta=videoMeta; curEntry.sourceIsMP4=sourceIsMP4;
+}
+function renderFileList(){
+  const wrap=$("fileListWrap"), box=$("fileList");
+  if(!wrap||!box) return;
+  if(!fileEntries.length){ wrap.style.display="none"; box.innerHTML=""; return; }
+  wrap.style.display="";
+  box.innerHTML="";
+  fileEntries.forEach(function(en){
+    const div=document.createElement("div"); div.className="fileRow"+(en===curEntry?" cur":"");
+    const tag=document.createElement("span"); tag.className="tag"+(en.hasVideo?" rep":"");
+    tag.textContent=en.hasVideo?"動画":"音声";
+    const nm=document.createElement("span"); nm.className="fname"; nm.textContent=en.name;
+    const meta=document.createElement("span"); meta.className="small";
+    meta.textContent=(en.buffer?fmt(en.buffer.duration)+" 秒":"読み込み中")+"／区間 "+en.segments.length+" 件";
+    div.appendChild(tag); div.appendChild(nm); div.appendChild(meta);
+    if(en===curEntry){
+      const cur=document.createElement("span"); cur.className="tag ai"; cur.textContent="作業中";
+      div.appendChild(cur);
+    }else{
+      const bSw=document.createElement("button"); bSw.textContent="切り替え";
+      bSw.addEventListener("click", function(){ activateEntry(en); });
+      div.appendChild(bSw);
+    }
+    const bDel=document.createElement("button"); bDel.textContent="閉じる";
+    bDel.addEventListener("click", function(){ removeEntry(en); });
+    div.appendChild(bDel);
+    box.appendChild(div);
+  });
+}
+// 指定エントリを作業対象にする（グローバル状態・プレビュー・一覧表示をそろえる）
+function activateEntry(entry){
+  if(!entry) return;
+  syncEntryFromGlobals();
+  stopPlay();
+  curEntry=entry;
+  buffer=entry.buffer; channels=entry.channels; mono=entry.mono; peaks=entry.peaks;
+  baseName=entry.baseName; segments=entry.segments; candidates=entry.candidates;
+  segSeq=entry.segSeq; sel={start:entry.sel.start, end:entry.sel.end};
+  sourceFile=entry.file; sourceIsMP4=entry.sourceIsMP4;
+  try{ videoEl.pause(); }catch(e){}
+  if(entry.hasVideo){
+    mediaKind="video"; videoMeta=entry.videoMeta; videoObjUrl=entry.videoObjUrl;
+    videoEl.src=entry.videoObjUrl;
+    $("videoWrap").style.display="";
+    $("videoBox").style.display="";
+    checkVideoFastSupport();
+  }else{
+    mediaKind="audio"; videoMeta={width:0, height:0}; videoObjUrl=null;
+    videoEl.removeAttribute("src"); try{ videoEl.load(); }catch(e){}
+    $("videoWrap").style.display="none";
+    $("videoBox").style.display="none";
+  }
+  $("fileInfo").textContent=entry.info||"";
+  renderFileList(); renderSegs(); renderCands(); syncSelInputs(); draw();
+  const has=!!buffer;
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep"].forEach(function(id){ $(id).disabled=!has; });
+  updateTimeDisp(0);
+  updateVideoMethodNote();
+}
+function removeEntry(en){
+  const idx=fileEntries.indexOf(en); if(idx<0) return;
+  fileEntries.splice(idx,1);
+  if(en.videoObjUrl){ URL.revokeObjectURL(en.videoObjUrl); en.videoObjUrl=null; }
+  if(en===curEntry){
+    curEntry=null;
+    if(fileEntries.length) activateEntry(fileEntries[Math.min(idx, fileEntries.length-1)]);
+    else clearCurrentState();
+  }
+  renderFileList();
+}
+// ファイルが1つも開かれていない状態に戻す
+function clearCurrentState(){
+  stopPlay();
+  buffer=null; channels=null; mono=null; peaks=null; baseName="audio";
+  segments=[]; candidates=[]; segSeq=0; sel={start:0, end:0};
+  mediaKind="audio"; videoMeta={width:0, height:0}; videoObjUrl=null; sourceFile=null; sourceIsMP4=false;
+  try{ videoEl.pause(); videoEl.removeAttribute("src"); videoEl.load(); }catch(e){}
+  $("videoWrap").style.display="none";
+  $("videoBox").style.display="none";
+  $("fileInfo").textContent="まだファイルが開かれていません。";
+  renderSegs(); renderCands(); syncSelInputs(); draw(); updateTimeDisp(0);
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep"].forEach(function(id){ $(id).disabled=true; });
+}
 
 function fmt(t){ return (Math.round(t*100)/100).toFixed(2); }
 function ensureCtx(){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; }
@@ -1439,10 +1567,21 @@ function currentPos(){
 // ---------- ファイル読み込み ----------
 const drop=$("drop"), fileInput=$("fileInput");
 drop.addEventListener("click", function(){ fileInput.click(); });
-fileInput.addEventListener("change", function(){ if(fileInput.files[0]) loadFile(fileInput.files[0]); });
+fileInput.addEventListener("change", function(){
+  if(fileInput.files && fileInput.files.length) loadFiles(fileInput.files);
+  fileInput.value="";
+});
 ["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("drag"); }); });
 ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
-drop.addEventListener("drop", function(e){ const f=e.dataTransfer.files[0]; if(f) loadFile(f); });
+drop.addEventListener("drop", function(e){
+  const fs=e.dataTransfer.files;
+  if(fs && fs.length) loadFiles(fs);
+});
+// 複数ファイルを順に読み込む（読み込めたファイルが作業対象になる）
+async function loadFiles(files){
+  const list=Array.prototype.slice.call(files||[]);
+  for(let i=0;i<list.length;i++){ await loadFile(list[i]); }
+}
 
 function isVideoFile(file){
   if(file.type && file.type.indexOf("video/")===0) return true;
@@ -1464,24 +1603,6 @@ function probeVideo(url){
     v.src=url;
   });
 }
-function detachVideoPreview(){
-  mediaKind="audio"; videoMeta={width:0, height:0}; videoFast={ok:false, reason:"確認前"};
-  videoWebmFast={ok:false, vcodec:null, reason:"確認前"};
-  sourceFile=null; sourceIsMP4=false;
-  try{ videoEl.pause(); }catch(e){}
-  videoEl.removeAttribute("src"); try{ videoEl.load(); }catch(e){}
-  if(videoObjUrl){ URL.revokeObjectURL(videoObjUrl); videoObjUrl=null; }
-  $("videoWrap").style.display="none";
-  $("videoBox").style.display="none";
-}
-function attachVideoPreview(url, meta){
-  mediaKind="video"; videoObjUrl=url; videoMeta=meta;
-  videoEl.src=url;
-  $("videoWrap").style.display="";
-  $("videoBox").style.display="";
-  checkVideoFastSupport();
-  updateVideoMethodNote();
-}
 async function loadFile(file){
   $("loadErr").textContent="";
   const videoCand=isVideoFile(file);
@@ -1497,18 +1618,23 @@ async function loadFile(file){
     const hv=new Uint8Array(ab.slice(0, 8));
     const ftypIsMP4=(hv[4]===0x66 && hv[5]===0x74 && hv[6]===0x79 && hv[7]===0x70); // "ftyp"
     const buf=await actx.decodeAudioData(ab);
-    detachVideoPreview();
-    sourceFile=file;
-    sourceIsMP4=ftypIsMP4;
-    setBuffer(buf, file.name.replace(/\.[^.]+$/,"")||"audio");
+    const entry=makeEntry(file.name);
+    entry.file=file;
+    entry.sourceIsMP4=ftypIsMP4;
+    entry.baseName=file.name.replace(/\.[^.]+$/,"")||"audio";
     let info="ファイル名："+file.name+"／長さ "+fmt(buf.duration)+" 秒／"+buf.sampleRate+" Hz／"+buf.numberOfChannels+" ch";
     if(meta){
-      attachVideoPreview(url, meta);
+      entry.hasVideo=true; entry.videoMeta=meta; entry.videoObjUrl=url;
       info+="／映像 "+meta.width+"×"+meta.height;
     }else if(url){
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(url); url=null;
     }
-    $("fileInfo").textContent=info;
+    entry.info=info;
+    fileEntries.push(entry);
+    activateEntry(entry);
+    installDecoded(buf, entry.baseName);
+    syncEntryFromGlobals();
+    renderFileList();
   }catch(err){
     if(url) URL.revokeObjectURL(url);
     $("loadErr").textContent=videoCand
@@ -1516,7 +1642,8 @@ async function loadFile(file){
       : "このファイルは読み込めませんでした。ブラウザで再生できる形式の音声ファイルをお試しください。";
   }
 }
-function setBuffer(buf, name){
+// デコード済みバッファを作業中エントリへ反映する（区間・候補はリセット）
+function installDecoded(buf, name){
   stopPlay();
   buffer=buf; baseName=name||"audio";
   channels=[];
@@ -1527,6 +1654,17 @@ function setBuffer(buf, name){
   computePeaks(); renderSegs(); renderCands(); syncSelInputs(); draw();
   ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep"].forEach(function(id){ $(id).disabled=false; });
   updateTimeDisp(0);
+  syncEntryFromGlobals();
+}
+// テスト・保守用：単独のバッファを新しいエントリとして開く
+function setBuffer(buf, name){
+  const entry=makeEntry(name||"audio");
+  entry.baseName=name||"audio";
+  entry.info="ファイル名："+(name||"audio")+"（バッファ）／長さ "+fmt(buf.duration)+" 秒";
+  fileEntries.push(entry);
+  activateEntry(entry);
+  installDecoded(buf, name);
+  renderFileList();
 }
 
 // ---------- 波形 ----------
@@ -1673,6 +1811,7 @@ $("inEnd").addEventListener("change", readSelInputs);
 
 // ---------- 候補 ----------
 function renderCands(){
+  syncEntryFromGlobals();
   const box=$("candList");
   if(!candidates.length){ box.innerHTML='<div class="empty">まだ候補はありません。</div>'; return; }
   box.innerHTML="";
@@ -1742,8 +1881,10 @@ $("btnAddSeg").addEventListener("click", function(){
   addSegment(sel.start, sel.end);
 });
 function renderSegs(){
+  syncEntryFromGlobals();
+  renderFileList();
   const box=$("segList");
-  $("btnExportAll").disabled=!segments.length;
+  $("btnExportAll").disabled=!segments.length||exporting;
   if(!segments.length){ box.innerHTML='<div class="empty">まだ区間がありません。範囲を選んで「書き出しリストに追加」してください。</div>'; return; }
   box.innerHTML="";
   segments.forEach(function(sg, idx){
@@ -1752,11 +1893,16 @@ function renderSegs(){
     tm.textContent=fmt(sg.start)+" 〜 "+fmt(sg.end)+" 秒";
     const name=document.createElement("input"); name.type="text"; name.value=sg.name; name.style.width="220px";
     name.addEventListener("change", function(){ sg.name=name.value.trim()||sg.name; name.value=sg.name; });
-    const ext=document.createElement("span"); ext.className="small"; ext.textContent="."+exportFmt;
+    const ext=document.createElement("span"); ext.className="small";
+    ext.textContent=selectedAudioFmts().map(function(f){ return "."+f; }).join(" ");
     const bPlay=document.createElement("button"); bPlay.textContent="聞く";
     bPlay.addEventListener("click", function(){ sel={start:sg.start,end:sg.end}; syncSelInputs(); play(sg.start, sg.end, false); });
     const bExp=document.createElement("button"); bExp.textContent="書き出し";
-    bExp.addEventListener("click", async function(){ try{ await exportSegment(sg); }catch(e){ alert("書き出しに失敗しました："+e.message); } });
+    bExp.addEventListener("click", async function(){
+      const res=await exportSegment(sg);
+      const fails=res.filter(function(r){ return !r.ok; });
+      if(fails.length) alert("書き出しに失敗した形式があります："+fails.map(function(r){ return r.fmt.toUpperCase()+"（"+r.error+"）"; }).join("、"));
+    });
     const bDel=document.createElement("button"); bDel.textContent="削除";
     bDel.addEventListener("click", function(){ segments.splice(idx,1); renderSegs(); });
     div.appendChild(tm); div.appendChild(name); div.appendChild(ext);
@@ -1770,20 +1916,42 @@ function renderSegs(){
     div.appendChild(bDel);
     box.appendChild(div);
   });
+  updateVidBulkUI();
 }
+// 書き出し結果（成功／失敗）の一覧を表示する
+function renderResults(el, title, results){
+  if(!el) return;
+  el.innerHTML="";
+  if(!results || !results.length) return;
+  const okN=results.filter(function(r){ return r.ok; }).length;
+  const h=document.createElement("h3");
+  h.textContent=title+"（成功 "+okN+" 件／失敗 "+(results.length-okN)+" 件）";
+  el.appendChild(h);
+  results.forEach(function(r){
+    const div=document.createElement("div");
+    div.className="resultLine"+(r.ok?"":" ng");
+    div.textContent=(r.ok?"✓ ":"✗ ")+r.name+"（"+r.fmt+"）"
+      +(r.ok ? (" ― "+(r.method||"書き出し")) : (" ― 失敗："+(r.error||"")))
+      +(r.note ? (" ― "+r.note) : "");
+    el.appendChild(div);
+  });
+}
+// テスト・保守用：ダウンロードの代わりに捕捉するフック（通常は null）
+let downloadSink=null, captureList=[];
 function downloadBlob(blob, filename){
+  if(downloadSink){ downloadSink(blob, filename); return; }
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download=filename;
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
 }
 let exporting=false;
-async function exportSegment(sg){
-  const kbps=parseInt($("brSel").value, 10)||192;
-  if(exportFmt==="mp3"){
+// 1区間を1形式で書き出す
+async function exportOneFormat(sg, fmtName, kbps){
+  if(fmtName==="mp3"){
     const bytes=await encodeMP3Bytes(sg.start, sg.end, kbps);
     downloadBlob(new Blob([bytes], {type:"audio/mpeg"}), sg.name+".mp3");
-  }else if(exportFmt==="m4a"){
+  }else if(fmtName==="m4a"){
     const ab=await encodeM4AWithFallback(sg.start, sg.end, kbps);
     downloadBlob(new Blob([ab], {type:"audio/mp4"}), sg.name+".m4a");
   }else{
@@ -1791,33 +1959,78 @@ async function exportSegment(sg){
     downloadBlob(new Blob([ab], {type:"audio/wav"}), sg.name+".wav");
   }
 }
-$("btnExportAll").addEventListener("click", async function(){
-  if(exporting) return;
-  exporting=true; $("btnExportAll").disabled=true; $("expBusy").textContent="書き出し中…";
+// 1区間を、選択中の全形式で書き出す。結果の一覧を返す
+async function exportSegment(sg){
+  const kbps=parseInt($("brSel").value, 10)||192;
+  const fmts=selectedAudioFmts();
+  const results=[];
+  for(let j=0;j<fmts.length;j++){
+    try{
+      await exportOneFormat(sg, fmts[j], kbps);
+      results.push({name:sg.name, fmt:fmts[j], ok:true, method:"書き出し"});
+    }catch(e){
+      results.push({name:sg.name, fmt:fmts[j], ok:false, error:(e&&e.message)||String(e)});
+    }
+    if(j<fmts.length-1) await sleepMs(200);
+  }
+  return results;
+}
+// 全区間 × 選択中の全形式を順に書き出す（一括）。失敗しても残りを続ける
+async function exportAllSegmentsAudio(){
+  if(exporting || !segments.length) return;
+  const fmts=selectedAudioFmts(); if(!fmts.length) return;
+  const kbps=parseInt($("brSel").value, 10)||192;
+  exporting=true; $("btnExportAll").disabled=true;
+  const results=[];
   try{
     for(let i=0;i<segments.length;i++){
-      try{ await exportSegment(segments[i]); }
-      catch(e){ alert("「"+segments[i].name+"」の書き出しに失敗しました："+e.message); break; }
-      await new Promise(function(r){ setTimeout(r, 350); });
+      for(let j=0;j<fmts.length;j++){
+        $("expBusy").textContent="書き出し中…（区間 "+(i+1)+"/"+segments.length+"・"+fmts[j].toUpperCase()+"）";
+        try{
+          await exportOneFormat(segments[i], fmts[j], kbps);
+          results.push({name:segments[i].name, fmt:fmts[j], ok:true, method:"書き出し"});
+        }catch(e){
+          results.push({name:segments[i].name, fmt:fmts[j], ok:false, error:(e&&e.message)||String(e)});
+        }
+        await new Promise(function(r){ setTimeout(r, 350); });
+      }
     }
   }finally{
     exporting=false; $("expBusy").textContent=""; renderSegs();
   }
-});
+  renderResults($("expResults"), "音声の一括書き出し結果", results);
+  return results;
+}
+$("btnExportAll").addEventListener("click", function(){ exportAllSegmentsAudio(); });
 
 
-// ---------- 書き出し形式（MP3 / M4A） ----------
-let exportFmt="wav";
+// ---------- 書き出し形式（WAV / MP3 / M4A、複数選択可・Ver 1.3） ----------
+const AUDIO_FMTS=["wav","mp3","m4a"];
+let exportFmts=["wav"];
+let exportFmt="wav"; // 互換用：選択中の先頭形式
 let m4aSupport={ok:false, reason:"M4A の対応を確認しています…"};
+function selectedAudioFmts(){
+  return AUDIO_FMTS.filter(function(f){ return exportFmts.indexOf(f)>=0; });
+}
 function updateFmtUI(){
-  $("brWrap").style.display=(exportFmt==="wav") ? "none" : "";
-  $("btnExportAll").textContent="すべて書き出し（"+exportFmt.toUpperCase()+"）";
+  const sel=selectedAudioFmts();
+  exportFmt=sel.length?sel[0]:"wav";
+  $("brWrap").style.display=(sel.indexOf("mp3")>=0||sel.indexOf("m4a")>=0) ? "" : "none";
+  $("btnExportAll").textContent="すべて書き出し（"+(sel.length?sel.map(function(f){ return f.toUpperCase(); }).join("＋"):"WAV")+"）";
   $("fmtNote").textContent=m4aSupport.ok ? "" : m4aSupport.reason;
   renderSegs();
 }
-$("fmtSel").addEventListener("change", function(){
-  exportFmt=$("fmtSel").value;
-  updateFmtUI();
+[["fmtWav","wav"],["fmtMp3","mp3"],["fmtM4aOpt","m4a"]].forEach(function(pair){
+  const el=$(pair[0]); if(!el) return;
+  el.addEventListener("change", function(){
+    const f=pair[1];
+    if(el.checked){ if(exportFmts.indexOf(f)<0) exportFmts.push(f); }
+    else{
+      exportFmts=exportFmts.filter(function(x){ return x!==f; });
+      if(!exportFmts.length){ exportFmts=["wav"]; $("fmtWav").checked=true; }
+    }
+    updateFmtUI();
+  });
 });
 async function checkM4ASupport(){
   const NG="このブラウザでは M4A（AAC）書き出しに未対応です。対応ブラウザ（Chrome／Edge など）でお試しください。";
@@ -1833,7 +2046,11 @@ async function checkM4ASupport(){
   }
   if(!m4aSupport.ok){
     $("fmtM4aOpt").disabled=true;
-    if(exportFmt==="m4a"){ exportFmt="wav"; $("fmtSel").value="wav"; }
+    if(exportFmts.indexOf("m4a")>=0){
+      exportFmts=exportFmts.filter(function(f){ return f!=="m4a"; });
+      $("fmtM4aOpt").checked=false;
+      if(!exportFmts.length){ exportFmts=["wav"]; $("fmtWav").checked=true; }
+    }
   }
   updateFmtUI();
 }
@@ -2057,37 +2274,75 @@ async function checkVideoFastSupport(){
   }
   updateVideoMethodNote();
 }
+// 形式ごとの書き出し方式の説明文
+function videoMethodText(f){
+  if(f==="webm"){
+    if(videoWebmFast.ok)
+      return "WebM：高速な映像書き出し（WebCodecs）が使えます。映像は "+((videoWebmFast.vcodec&&videoWebmFast.vcodec.id==="V_VP9")?"VP9":"VP8")+"、音声は Opus で書き出します。";
+    return "WebM：このブラウザでは高速書き出しに未対応のため、実時間キャプチャで書き出します。区間の長さと同じくらい時間がかかり、書き出し中は映像と音が流れます。（理由："+videoWebmFast.reason+"）";
+  }
+  if(videoFast.ok)
+    return "MP4：高速な映像書き出し（WebCodecs）が使えます。"+(sourceIsMP4?"MP4 の動画は頭から順に読み解く方式で書き出すため、長い区間でも速く書き出せます。":"");
+  return "MP4：このブラウザでは高速な映像書き出し（WebCodecs）に未対応のため、実時間キャプチャで書き出します。区間の長さと同じくらい時間がかかり、書き出し中は映像と音が流れます。形式はブラウザによって MP4 または WebM になり、中身のコーデックもブラウザによって変わります。（理由："+videoFast.reason+"）";
+}
 function updateVideoMethodNote(){
   const el=$("vidMethodNote");
+  const chkMp4=$("vidChkMp4"), chkWebm=$("vidChkWebm");
   // どちらの方式でも出せない形式は選べなくする（高速方式も実時間キャプチャも不可の場合）
-  const recOk=(typeof MediaRecorder!=="undefined");
-  const mp4Opt=$("vidFmtMp4"), webmOpt=$("vidFmtWebm"), sel=$("vidFmtSel");
-  if(mp4Opt) mp4Opt.disabled=!(videoFast.ok||recOk);
-  if(webmOpt) webmOpt.disabled=!(videoWebmFast.ok||recOk);
-  if(sel && sel.selectedOptions[0] && sel.selectedOptions[0].disabled){
-    for(let i=0;i<sel.options.length;i++){
-      if(!sel.options[i].disabled){ sel.selectedIndex=i; videoFmt=sel.value; break; }
+  if(chkMp4) chkMp4.disabled=!videoCanExport("mp4");
+  if(chkWebm) chkWebm.disabled=!videoCanExport("webm");
+  videoFmts=videoFmts.filter(function(f){ return videoCanExport(f); });
+  if(!videoFmts.length){
+    for(let i=0;i<VIDEO_FMTS.length;i++){
+      if(videoCanExport(VIDEO_FMTS[i])){ videoFmts=[VIDEO_FMTS[i]]; break; }
     }
   }
+  if(chkMp4) chkMp4.checked=videoFmts.indexOf("mp4")>=0;
+  if(chkWebm) chkWebm.checked=videoFmts.indexOf("webm")>=0;
+  videoFmt=videoFmts.length?videoFmts[0]:"mp4";
   if(mediaKind!=="video"){ el.textContent=""; }
-  else if(videoFmt==="webm"){
-    if(videoWebmFast.ok){
-      el.textContent="高速な映像書き出し（WebCodecs／WebM）が使えます。映像は "+((videoWebmFast.vcodec&&videoWebmFast.vcodec.id==="V_VP9")?"VP9":"VP8")+"、音声は Opus で書き出します。";
-    }else{
-      el.textContent="このブラウザでは WebM の高速書き出しに未対応のため、実時間キャプチャで書き出します。区間の長さと同じくらい時間がかかり、書き出し中は映像と音が流れます。（理由："+videoWebmFast.reason+"）";
-    }
-  }
-  else if(videoFast.ok){
-    el.textContent="高速な映像書き出し（WebCodecs／MP4）が使えます。区間を映像つき MP4 で書き出します。"+(sourceIsMP4?"MP4 の動画は頭から順に読み解く方式で書き出すため、長い区間でも速く書き出せます。":"");
-  }else{
-    el.textContent="このブラウザでは高速な映像書き出し（WebCodecs）に未対応のため、実時間キャプチャで書き出します。区間の長さと同じくらい時間がかかり、書き出し中は映像と音が流れます。形式はブラウザによって MP4 または WebM になり、中身のコーデックもブラウザによって変わります。（理由："+videoFast.reason+"）";
+  else{
+    const lines=selectedVideoFmts().map(function(f){ return videoMethodText(f); });
+    VIDEO_FMTS.forEach(function(f){
+      if(videoFmts.indexOf(f)<0 && !videoCanExport(f))
+        lines.push((f==="mp4"?"MP4":"WebM")+"：このブラウザでは書き出せません。（理由："+(f==="mp4"?videoFast.reason:videoWebmFast.reason)+"）");
+    });
+    el.textContent=lines.join(" ");
   }
   $("btnExportSelVideo").disabled=!(mediaKind==="video"&&buffer&&!videoExporting);
+  updateVidBulkUI();
 }
-$("vidFmtSel").addEventListener("change", function(){
-  videoFmt=$("vidFmtSel").value;
-  updateVideoMethodNote();
+[["vidChkMp4","mp4"],["vidChkWebm","webm"]].forEach(function(pair){
+  const el=$(pair[0]); if(!el) return;
+  el.addEventListener("change", function(){
+    const f=pair[1];
+    if(el.checked){ if(videoFmts.indexOf(f)<0) videoFmts.push(f); }
+    else{
+      videoFmts=videoFmts.filter(function(x){ return x!==f; });
+      if(!videoFmts.length){ videoFmts=[f]; el.checked=true; }
+    }
+    videoFmt=videoFmts.length?videoFmts[0]:"mp4";
+    updateVideoMethodNote();
+  });
 });
+// 一括映像書き出しボタンの有効/無効と、実時間方式が絡む場合の所要時間の目安
+function updateVidBulkUI(){
+  const btn=$("btnExportAllVideo"); if(!btn) return;
+  btn.disabled=!(mediaKind==="video"&&buffer&&segments.length&&!videoExporting);
+  const note=$("vidBulkNote");
+  if(!note) return;
+  if(mediaKind!=="video" || !segments.length){ note.textContent=""; return; }
+  const fmts=selectedVideoFmts();
+  const totalLen=segments.reduce(function(a,s){ return a+(s.end-s.start); }, 0);
+  const rtCount=fmts.filter(function(f){ return !videoFastOkFor(f); }).length;
+  if(rtCount>0){
+    note.textContent="実時間キャプチャの形式が含まれるため、全区間で合計 約"+Math.max(1, Math.ceil(totalLen*rtCount))+" 秒ほどかかる見込みです。";
+  }else if(fmts.length){
+    note.textContent="高速書き出しのため、短時間で終わる見込みです。";
+  }else{
+    note.textContent="";
+  }
+}
 // 指定時刻へシークして、そのフレームを canvas に描き、実際のメディア時刻を返す
 function seekGrabFrame(v, canvas, cx, t){
   return new Promise(function(resolve){
@@ -2440,35 +2695,100 @@ function setVideoProgress(p){
   if(p<0){ $("vidProgWrap").style.display="none"; $("vidProgBar").style.width="0"; }
   else{ $("vidProgWrap").style.display=""; $("vidProgBar").style.width=Math.round(p*100)+"%"; }
 }
+function videoMethodLabel(r){
+  return (r.method==="fast") ? "高速書き出し・MP4"
+    : (r.method==="fast-webm") ? "高速書き出し・WebM"
+    : "実時間キャプチャ・"+r.ext.toUpperCase();
+}
+function videoResultNote(r){
+  return (r.method==="recorder-after-fast-failed")
+    ? "高速書き出しに失敗したため、実時間キャプチャで書き出しました（理由："+((r.fastError&&r.fastError.message)||r.fastError)+"）"
+    : "";
+}
+// 1区間を、選択中の全映像形式で書き出す
 async function exportSegmentVideo(sg){
   if(videoExporting || mediaKind!=="video" || !buffer) return;
+  const fmts=selectedVideoFmts(); if(!fmts.length) return;
   videoExporting=true;
   const kbps=parseInt($("brSel").value, 10)||192;
   $("btnExportSelVideo").disabled=true;
   renderSegs();
-  setVideoProgress(0);
-  $("vidBusy").textContent="映像を書き出し中…（"+fmt(sg.start)+" 〜 "+fmt(sg.end)+" 秒）";
+  const results=[];
   try{
-    const r=await exportVideoBlob(sg.start, sg.end, kbps, videoFmt, function(p){ setVideoProgress(p); });
-    downloadBlob(r.blob, sg.name+"."+r.ext);
-    if(r.method==="recorder-after-fast-failed"){
-      $("vidBusy").textContent="高速書き出しに失敗したため、実時間キャプチャで書き出しました。（理由："+((r.fastError&&r.fastError.message)||r.fastError)+"）";
-    }else{
-      const how=(r.method==="fast") ? "高速書き出し・MP4"
-        : (r.method==="fast-webm") ? "高速書き出し・WebM"
-        : "実時間キャプチャ・"+r.ext.toUpperCase();
-      $("vidBusy").textContent="映像の書き出しが終わりました（"+how+"）。";
+    for(let j=0;j<fmts.length;j++){
+      const f=fmts[j];
+      setVideoProgress(0);
+      $("vidBusy").textContent="映像を書き出し中…（"+fmt(sg.start)+" 〜 "+fmt(sg.end)+" 秒／"+f.toUpperCase()+(fmts.length>1 ? " "+(j+1)+"/"+fmts.length : "")+"）";
+      try{
+        const r=await exportVideoBlob(sg.start, sg.end, kbps, f, function(p){ setVideoProgress((j+p)/fmts.length); });
+        downloadBlob(r.blob, sg.name+"."+r.ext);
+        results.push({name:sg.name, fmt:f.toUpperCase(), ok:true, method:videoMethodLabel(r), note:videoResultNote(r)});
+      }catch(e){
+        results.push({name:sg.name, fmt:f.toUpperCase(), ok:false, error:(e&&e.message)||String(e)});
+      }
+      if(j<fmts.length-1) await sleepMs(350);
     }
-  }catch(e){
-    alert("映像の書き出しに失敗しました："+e.message);
-    $("vidBusy").textContent="";
   }finally{
     videoExporting=false;
     setVideoProgress(-1);
     updateVideoMethodNote();
     renderSegs();
   }
+  const fails=results.filter(function(r){ return !r.ok; });
+  if(fails.length){
+    alert("映像の書き出しに失敗した形式があります："+fails.map(function(r){ return r.fmt+"（"+r.error+"）"; }).join("、"));
+    $("vidBusy").textContent="";
+  }else if(results.length===1){
+    $("vidBusy").textContent=results[0].note
+      ? results[0].note
+      : "映像の書き出しが終わりました（"+results[0].method+"）。";
+  }else{
+    $("vidBusy").textContent="映像の書き出しが終わりました（"+results.map(function(r){ return r.fmt+"："+r.method; }).join("、")+"）。";
+  }
+  if(results.length>1) renderResults($("vidResults"), "映像の書き出し結果", results);
+  return results;
 }
+// 全区間 × 選択中の全映像形式を順に書き出す（一括）。1区間失敗しても残りを続ける
+async function exportAllSegmentsVideo(){
+  if(videoExporting || mediaKind!=="video" || !buffer || !segments.length) return;
+  const fmts=selectedVideoFmts(); if(!fmts.length) return;
+  videoExporting=true;
+  const kbps=parseInt($("brSel").value, 10)||192;
+  $("btnExportSelVideo").disabled=true;
+  renderSegs();
+  const results=[];
+  const total=segments.length*fmts.length;
+  let done=0;
+  try{
+    for(let i=0;i<segments.length;i++){
+      const sg=segments[i];
+      for(let j=0;j<fmts.length;j++){
+        const f=fmts[j];
+        $("vidBusy").textContent="映像を書き出し中…（区間 "+(i+1)+"/"+segments.length+"「"+sg.name+"」／"+f.toUpperCase()+"）";
+        try{
+          const r=await exportVideoBlob(sg.start, sg.end, kbps, f, function(p){ setVideoProgress((done+p)/total); });
+          downloadBlob(r.blob, sg.name+"."+r.ext);
+          results.push({name:sg.name, fmt:f.toUpperCase(), ok:true, method:videoMethodLabel(r), note:videoResultNote(r)});
+        }catch(e){
+          results.push({name:sg.name, fmt:f.toUpperCase(), ok:false, error:(e&&e.message)||String(e)});
+        }
+        done++;
+        setVideoProgress(done/total);
+        await sleepMs(350);
+      }
+    }
+  }finally{
+    videoExporting=false;
+    setVideoProgress(-1);
+    updateVideoMethodNote();
+    renderSegs();
+  }
+  const okN=results.filter(function(r){ return r.ok; }).length;
+  $("vidBusy").textContent="映像の一括書き出しが終わりました（成功 "+okN+" 件／失敗 "+(results.length-okN)+" 件）。";
+  renderResults($("vidResults"), "映像の一括書き出し結果", results);
+  return results;
+}
+$("btnExportAllVideo").addEventListener("click", function(){ exportAllSegmentsVideo(); });
 $("btnExportSelVideo").addEventListener("click", function(){
   if(!buffer || mediaKind!=="video") return;
   if(sel.end-sel.start<0.01){ alert("範囲が短すぎます。開始と終了を指定してください。"); return; }
@@ -2490,13 +2810,67 @@ window.__cutter={
   opusHead:cutterOpusHead,
   getM4ASupport:function(){ return m4aSupport; },
   getExportFmt:function(){ return exportFmt; },
+  getExportFmts:function(){ return selectedAudioFmts(); },
+  setExportFmts:function(arr){
+    exportFmts=AUDIO_FMTS.filter(function(f){ return (arr||[]).indexOf(f)>=0; });
+    if($("fmtM4aOpt").disabled) exportFmts=exportFmts.filter(function(f){ return f!=="m4a"; });
+    if(!exportFmts.length) exportFmts=["wav"];
+    $("fmtWav").checked=exportFmts.indexOf("wav")>=0;
+    $("fmtMp3").checked=exportFmts.indexOf("mp3")>=0;
+    $("fmtM4aOpt").checked=exportFmts.indexOf("m4a")>=0;
+    updateFmtUI();
+  },
   loadFile:loadFile,
+  loadFiles:loadFiles,
+  getFiles:function(){
+    return fileEntries.map(function(en, i){
+      return {index:i, name:en.name, current:en===curEntry, kind:en.hasVideo?"video":"audio",
+        duration:en.buffer?en.buffer.duration:0, segments:en.segments.length, candidates:en.candidates.length};
+    });
+  },
+  switchFile:function(i){ if(fileEntries[i]) activateEntry(fileEntries[i]); },
+  removeFile:function(i){ if(fileEntries[i]) removeEntry(fileEntries[i]); },
+  addSegmentAt:function(a, b){ addSegment(a, b); },
+  exportSegmentAt:function(i){ return segments[i] ? exportSegment(segments[i]) : null; },
+  exportAllSegmentsAudio:exportAllSegmentsAudio,
+  exportAllSegmentsVideo:exportAllSegmentsVideo,
+  exportAudioData:async function(a, b, k, fmtName){
+    if(!buffer) return null;
+    const kbps=k||192;
+    if(fmtName==="mp3"){ const bytes=await encodeMP3Bytes(a, b, kbps); return {fmt:"mp3", size:bytes.length}; }
+    if(fmtName==="m4a"){ const ab=await encodeM4AWithFallback(a, b, kbps); return {fmt:"m4a", size:ab.byteLength}; }
+    const ab=cutterEncodeWAV(channels, buffer.sampleRate, a, b);
+    return {fmt:"wav", size:ab.byteLength};
+  },
+  beginCapture:function(){
+    captureList=[];
+    downloadSink=function(blob, name){ captureList.push({name:name, size:blob.size, type:blob.type, blob:blob}); };
+  },
+  capturedDownloads:function(){
+    return captureList.map(function(c){ return {name:c.name, size:c.size, type:c.type}; });
+  },
+  getCapturedBase64:async function(i){
+    const c=captureList[i]; if(!c) return null;
+    const u8=new Uint8Array(await c.blob.arrayBuffer());
+    let bin="";
+    for(let j=0;j<u8.length;j+=32768) bin+=String.fromCharCode.apply(null, u8.subarray(j, j+32768));
+    return btoa(bin);
+  },
+  endCapture:function(){ downloadSink=null; },
   getMediaKind:function(){ return mediaKind; },
   getVideoMeta:function(){ return videoMeta; },
   getVideoFast:function(){ return videoFast; },
   getVideoWebmFast:function(){ return videoWebmFast; },
   getVideoFmt:function(){ return videoFmt; },
-  setVideoFmt:function(f){ videoFmt=f; const s=$("vidFmtSel"); if(s) s.value=f; updateVideoMethodNote(); },
+  setVideoFmt:function(f){ videoFmts=[f]; videoFmt=f; updateVideoMethodNote(); },
+  getVideoFmts:function(){ return selectedVideoFmts(); },
+  setVideoFmts:function(arr){
+    videoFmts=VIDEO_FMTS.filter(function(f){ return (arr||[]).indexOf(f)>=0; });
+    if(!videoFmts.length) videoFmts=["mp4"];
+    videoFmt=videoFmts[0];
+    updateVideoMethodNote();
+  },
+  exportSegmentVideoAt:function(i){ return segments[i] ? exportSegmentVideo(segments[i]) : null; },
   getSourceInfo:function(){ return {hasFile:!!sourceFile, isMP4:sourceIsMP4}; },
   getVideoState:function(){
     return {kind:mediaKind, previewShown:$("videoWrap").style.display!=="none",
