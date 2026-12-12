@@ -75,7 +75,7 @@
 <div class="wrap">
 <header>
   <h1><span class="bell">おしベル</span>カッター</h1>
-  <p>音声・動画ファイルをブラウザ上で切って、おしベルに入れられる形に整える道具です。ファイルは外部に送信されず、すべてこのブラウザの中で処理されます。</p>
+  <p>音声・動画ファイルをブラウザ上で切って、おしベルに入れられる形に整える道具です。ファイルは外部に送信されず、すべてこのブラウザの中で処理されます。公式サイトの<a href="spectrum.html">音鉄スペクトラムプレイヤー</a>とは連携でき、区間を渡して確認したり、向こうで打ったマーカー区間を受け取ったりできます（連携はサイト版同士のみ。同梱版・単体版とは連携できません）。</p>
 </header>
 
 <section>
@@ -120,6 +120,10 @@
   <div class="row">
     <button id="btnAddSeg" class="primary" disabled>この範囲を書き出しリストに追加</button>
     <span class="note">名前はあとから変えられます。</span>
+  </div>
+  <div class="row">
+    <button id="btnToSpectrum" disabled>スペクトラムで確認 →</button>
+    <span class="note" id="toSpectrumNote">選択中の範囲を音声として、音鉄スペクトラムプレイヤーへ渡して開きます（ブラウザの中だけの受け渡しで、外部送信はしません。連携はサイト版同士のみです）。</span>
   </div>
 </section>
 
@@ -197,10 +201,11 @@
     <li>形式は WAV（無劣化）のほか、MP3・M4A（対応ブラウザのみ）も選べます。<strong>複数の形式にチェックを入れると、選んだ形式すべてで書き出します。</strong>おしベルは どの形式もそのまま読み込めます。</li>
     <li>動画ファイルを開いたときは、音声だけの書き出しに加えて、<strong>映像つきでも書き出せます（形式は MP4／WebM から選べます。複数選択もできます）</strong>。映像を見ながら場面の切り替わりで区切って、そのまま切り出すことができます。書き出しリストの全区間を映像でまとめて書き出すこともできます。</li>
     <li>ファイルは複数まとめて開けます。上の「開いているファイル」から切り替えて作業でき、区間リストはファイルごとに残ります。</li>
+    <li><a href="spectrum.html">音鉄スペクトラムプレイヤー</a>（サイト版）で打った開始／終了マーカー区間を、そのままこのカッターの選択範囲として受け取れます。逆に、ここで選んだ範囲や書き出しリストの区間を「スペクトラムで確認」で渡して、48バンド表示で仕上がりを確認することもできます。受け渡しはブラウザの中だけで行われ、音源は外部に送信されません（同梱版・単体版のカッターとは連携できません）。</li>
   </ul>
 </section>
 
-<footer class="small">おしベルカッター Ver 1.3 ／ おしベルの companion ツールです。音声・映像の解析・変換はすべてお使いのブラウザの中で行われます。<br>
+<footer class="small">おしベルカッター Ver 1.4（サイト版）／ おしベルの companion ツールです。音鉄スペクトラムプレイヤーとの連携はこのサイト版のみの機能です（同梱版・単体版は Ver 1.3）。音声・映像の解析・変換はすべてお使いのブラウザの中で行われます。<br>
 MP3 の書き出しには lamejs（LAME MP3 エンコーダの JavaScript 移植、LGPL ライセンス）を使用しています。M4A や映像の書き出しはブラウザの WebCodecs 機能を使います（未対応のブラウザでは映像は実時間キャプチャで書き出します）。</footer>
 </div>
 
@@ -1417,6 +1422,7 @@ function cutterMuxWebM(video, audio){
 
 /*__CORE_END__*/
 </script>
+<script src="tools-handoff.js"></script>
 <script>
 "use strict";
 (function(){
@@ -1525,7 +1531,7 @@ function activateEntry(entry){
   $("fileInfo").textContent=entry.info||"";
   renderFileList(); renderSegs(); renderCands(); syncSelInputs(); draw();
   const has=!!buffer;
-  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep"].forEach(function(id){ $(id).disabled=!has; });
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum"].forEach(function(id){ $(id).disabled=!has; });
   updateTimeDisp(0);
   updateVideoMethodNote();
 }
@@ -1551,7 +1557,7 @@ function clearCurrentState(){
   $("videoBox").style.display="none";
   $("fileInfo").textContent="まだファイルが開かれていません。";
   renderSegs(); renderCands(); syncSelInputs(); draw(); updateTimeDisp(0);
-  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep"].forEach(function(id){ $(id).disabled=true; });
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum"].forEach(function(id){ $(id).disabled=true; });
 }
 
 function fmt(t){ return (Math.round(t*100)/100).toFixed(2); }
@@ -1652,7 +1658,7 @@ function installDecoded(buf, name){
   sel={start:0, end:buf.duration};
   segments=[]; segSeq=0; candidates=[];
   computePeaks(); renderSegs(); renderCands(); syncSelInputs(); draw();
-  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep"].forEach(function(id){ $(id).disabled=false; });
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum"].forEach(function(id){ $(id).disabled=false; });
   updateTimeDisp(0);
   syncEntryFromGlobals();
 }
@@ -1906,7 +1912,9 @@ function renderSegs(){
     const bDel=document.createElement("button"); bDel.textContent="削除";
     bDel.addEventListener("click", function(){ segments.splice(idx,1); renderSegs(); });
     div.appendChild(tm); div.appendChild(name); div.appendChild(ext);
-    div.appendChild(bPlay); div.appendChild(bExp);
+    const bSpec=document.createElement("button"); bSpec.textContent="スペクトラムで確認";
+    bSpec.addEventListener("click", function(){ sendRangeToSpectrum(sg.start, sg.end, sg.name); });
+    div.appendChild(bPlay); div.appendChild(bExp); div.appendChild(bSpec);
     if(mediaKind==="video"){
       const bVid=document.createElement("button"); bVid.textContent="映像で書き出し";
       bVid.disabled=videoExporting;
@@ -2795,10 +2803,93 @@ $("btnExportSelVideo").addEventListener("click", function(){
   exportSegmentVideo({start:sel.start, end:sel.end, name:baseName+"_video"});
 });
 
+
+// ---------- 音鉄スペクトラムプレイヤー連携（サイト版のみ・Ver 1.4） ----------
+// IndexedDB 経由でブラウザ内だけで受け渡す（tools-handoff.js）。外部送信なし。
+function sendRangeToSpectrum(start, end, segName){
+  if(!buffer || !channels){
+    alert("先に音声・動画ファイルを開いてください。");
+    return;
+  }
+  if(!(end-start>=0.01)){
+    alert("範囲が選ばれていません。波形をドラッグするか、開始・終了の数字で範囲を指定してからお試しください。");
+    return;
+  }
+  if(!window.OshbellHandoff){
+    alert("受け渡し機能を読み込めませんでした。ページを再読み込みしてください。");
+    return;
+  }
+  const target=OshbellHandoff.openTarget("spectrum.html");
+  try{
+    const ab=cutterEncodeWAV(channels, buffer.sampleRate, start, end);
+    const blob=new Blob([ab], {type:"audio/wav"});
+    const name=(segName || (baseName+"_"+fmt(start)+"-"+fmt(end)))+".wav";
+    OshbellHandoff.send({
+      from:"cutter", to:"spectrum",
+      name:name, type:"audio/wav", blob:blob,
+      sourceName:(curEntry && curEntry.name) || baseName,
+      sourceStart:Math.round(start*100)/100,
+      sourceEnd:Math.round(end*100)/100
+    }).then(function(id){
+      target.go("spectrum.html?handoff="+encodeURIComponent(id)+"&from=cutter");
+    }).catch(function(err){
+      target.abort();
+      alert("スペクトラムプレイヤーへ渡せませんでした："+((err&&err.message)||err));
+    });
+  }catch(err){
+    target.abort();
+    alert("区間の音声化に失敗しました："+((err&&err.message)||err));
+  }
+}
+$("btnToSpectrum").addEventListener("click", function(){
+  sendRangeToSpectrum(sel.start, sel.end, null);
+});
+// スペクトラムプレイヤーからの受け取り（ファイル＋マーカー区間）
+async function receiveFromSpectrum(){
+  const params=new URLSearchParams(window.location.search);
+  const id=params.get("handoff");
+  if(window.OshbellHandoff) OshbellHandoff.cleanup();
+  if(!id) return;
+  if(!window.OshbellHandoff){
+    $("loadErr").textContent="受け渡し機能を読み込めませんでした。ページを再読み込みしてください。";
+    return;
+  }
+  try{
+    const rec=await OshbellHandoff.receive(id);
+    if(!rec || !rec.blob){
+      $("loadErr").textContent="スペクトラムプレイヤーからの受け渡しデータが見つかりませんでした（期限切れの可能性があります）。";
+      return;
+    }
+    let file;
+    try{ file=new File([rec.blob], rec.name||"audio.wav", {type:rec.type||"audio/wav"}); }
+    catch(e){ file=rec.blob; file.name=rec.name||"audio.wav"; }
+    await loadFile(file);
+    if(buffer){
+      const dur=duration();
+      let ms=(typeof rec.markerStart==="number") ? Math.max(0, Math.min(dur, rec.markerStart)) : null;
+      let me=(typeof rec.markerEnd==="number") ? Math.max(0, Math.min(dur, rec.markerEnd)) : null;
+      if(ms!==null || me!==null){
+        sel={start:(ms!==null?ms:0), end:(me!==null?me:dur)};
+        if(sel.end<sel.start){ const t=sel.start; sel.start=sel.end; sel.end=t; }
+        sel.start=Math.round(sel.start*100)/100;
+        sel.end=Math.round(sel.end*100)/100;
+        syncSelInputs(); draw(); syncEntryFromGlobals();
+        $("fileInfo").textContent += "／音鉄スペクトラムプレイヤーから受け取り（マーカー区間 "+fmt(sel.start)+" 〜 "+fmt(sel.end)+" 秒を選択中）";
+      }else{
+        $("fileInfo").textContent += "／音鉄スペクトラムプレイヤーから受け取り";
+      }
+    }
+    if(window.history && history.replaceState) history.replaceState(null, "", window.location.pathname);
+  }catch(err){
+    $("loadErr").textContent="スペクトラムプレイヤーからの受け取りに失敗しました："+((err&&err.message)||err);
+  }
+}
+
 // テスト・保守用フック（通常の利用では使いません）
 window.__cutter={
   setBuffer:setBuffer,
-  getState:function(){ return {hasBuffer:!!buffer, duration:duration(), segments:segments, candidates:candidates}; },
+  getState:function(){ return {hasBuffer:!!buffer, duration:duration(), segments:segments, candidates:candidates, sel:{start:sel.start, end:sel.end}, fileInfo:$("fileInfo").textContent, loadErr:$("loadErr").textContent}; },
+  sendRangeToSpectrum:sendRangeToSpectrum,
   detectSilence:function(){ return mono?cutterDetectSilenceSegments(mono, buffer.sampleRate, {}):null; },
   detectRepeats:function(o){ return mono?cutterDetectRepeats(mono, buffer.sampleRate, o||{}):null; },
   encodeMP3:function(a,b,k){ return buffer?encodeMP3Bytes(a,b,k||192):null; },
@@ -2904,6 +2995,7 @@ window.__cutter={
 };
 checkM4ASupport();
 draw();
+receiveFromSpectrum();
 })();
 </script>
 </body>
