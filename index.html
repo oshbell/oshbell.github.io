@@ -76,17 +76,24 @@
       .topbar {
         border-bottom: 1px solid var(--line);
         background: var(--bg);
+        position: sticky; top: 0; z-index: 50;
       }
       .topbar-in {
         display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 10px 0; flex-wrap: wrap;
+        gap: 12px; padding: 8px 20px; flex-wrap: nowrap;
       }
-      .topbar .brand { font-family: "M PLUS 1p", sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; }
+      .topbar .brand { font-family: "M PLUS 1p", sans-serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; flex: none; white-space: nowrap; }
       .topbar .brand span { color: var(--green-bright); }
-      .topbar nav { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+      .topbar nav {
+        display: flex; flex-wrap: nowrap; gap: 2px 4px;
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        flex: 0 1 auto; min-width: 0; margin-left: auto;
+      }
+      .topbar nav::-webkit-scrollbar { display: none; }
       .topbar nav a {
         color: var(--ink-soft); text-decoration: none; font-size: 13.5px; font-weight: 500;
         padding: 6px 10px; min-height: 32px; display: inline-flex; align-items: center; border-radius: 6px;
+        flex: none; white-space: nowrap;
       }
       .topbar nav a:hover { color: var(--green); background: var(--bg-soft); }
 
@@ -222,7 +229,7 @@
       .push-btn:focus-visible { outline: 3px solid #ffd968; outline-offset: 4px; }
 
       /* ---------- sections ---------- */
-      section.block { padding: 56px 0 4px; }
+      section.block { padding: 56px 0 4px; scroll-margin-top: 64px; }
       .sec-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 2.5px solid var(--ink); padding-bottom: 8px; margin-bottom: 24px; }
       .sec-head .no { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; color: var(--green-bright); letter-spacing: .08em; }
       .sec-head h2 { font-size: clamp(22px, 4.6vw, 29px); font-weight: 800; margin: 0; }
@@ -286,6 +293,40 @@
       .news-list .date { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; color: var(--ink); font-weight: 600; flex: none; padding-top: 1px; }
       .news-list .news-body b { color: var(--ink); display: block; margin-bottom: 4px; }
       .news-list .news-body p { margin: 0; max-width: 46em; }
+      .news-list li.news-hidden { display: none; }
+      .news-more {
+        margin-top: 18px; cursor: pointer;
+        font-family: "M PLUS 1p", sans-serif; font-weight: 700; font-size: 14px;
+        color: var(--green); background: var(--surface);
+        border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 20px;
+      }
+      .news-more:hover { background: var(--bg-soft); }
+      .news-more:focus-visible { outline: 3px solid var(--green-bright); outline-offset: 2px; }
+
+      /* ---------- version table ---------- */
+      .ver-table-wrap { overflow-x: auto; margin: 0 0 22px; }
+      table.ver-table { min-width: 560px; }
+      table.ver-table th { width: auto; }
+      table.ver-table td.ver-num {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--ink);
+        white-space: nowrap; width: 7em;
+      }
+      .ver-note { font-size: 14px; color: var(--ink-soft); margin: -8px 0 22px; }
+      .ver-note b { color: var(--ink); }
+
+      /* ---------- back to top ---------- */
+      .back-to-top {
+        position: fixed; right: 18px; bottom: 18px; z-index: 50;
+        cursor: pointer; font-family: "M PLUS 1p", sans-serif; font-weight: 700; font-size: 13.5px;
+        color: var(--ink); background: var(--surface);
+        border: 1.5px solid var(--line); border-radius: 999px; padding: 9px 18px;
+        box-shadow: var(--shadow);
+        opacity: 0; visibility: hidden; transform: translateY(8px);
+        transition: opacity .25s ease, transform .25s ease, visibility .25s;
+      }
+      .back-to-top.show { opacity: 1; visibility: visible; transform: none; }
+      .back-to-top:hover { background: var(--bg-soft); }
+      .back-to-top:focus-visible { outline: 3px solid var(--green-bright); outline-offset: 2px; }
 
       ul.license { margin: 0; padding-left: 1.3em; color: var(--ink-soft); }
       ul.license li { margin-bottom: 8px; }
@@ -454,7 +495,7 @@
     <main class="wrap">
       <section class="block" id="news">
         <div class="sec-head"><h2>お知らせ</h2><span class="en">News</span></div>
-        <ul class="news-list">
+        <ul class="news-list" id="newsList">
           <li>
             <span class="date">2026/12/12</span>
             <div class="news-body">
@@ -624,6 +665,7 @@
             </div>
           </li>
         </ul>
+        <button type="button" class="news-more" id="newsMore" aria-expanded="false" aria-controls="newsList" hidden>過去のお知らせをもっと見る</button>
       </section>
 
       <section class="block" id="about">
@@ -784,6 +826,37 @@
 
       <section class="block" id="download">
         <div class="sec-head"><span class="no">08</span><h2>ダウンロード</h2><span class="en">Download</span></div>
+        <h3>今の最新バージョン</h3>
+        <div class="ver-table-wrap">
+          <table class="spec ver-table">
+            <thead>
+              <tr><th>もの</th><th>最新</th><th>ひとこと</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>おしベル本体（配布パッケージ）</th>
+                <td class="ver-num">Ver 1.4.4</td>
+                <td>機能追加の更新は<b>一時停止中</b>です。配布はそのまま続けています。</td>
+              </tr>
+              <tr>
+                <th>同梱おしベルカッター</th>
+                <td class="ver-num">Ver 1.3</td>
+                <td>配布パッケージに入っているカッターです。こちらも更新は一時停止中です。</td>
+              </tr>
+              <tr>
+                <th><a href="cutter.html">おしベルカッター（サイト版）</a></th>
+                <td class="ver-num">Ver 1.4</td>
+                <td><b>同梱版より新しい</b>です。下のスペクトラムプレイヤーとの連携は、サイト版同士だけで使えます。</td>
+              </tr>
+              <tr>
+                <th><a href="spectrum.html">音鉄スペクトラムプレイヤー</a>（サイト版・別ツール）</th>
+                <td class="ver-num">Ver 1.4</td>
+                <td>おしベル本体とは別の便利ツールです。サイト版カッターと連携できます。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ver-note">本体と同梱カッターの番号が並んで見えますが、<b>本体は Ver 1.4.4、カッターは同梱版 Ver 1.3／サイト版 Ver 1.4</b> が今の最新です。</p>
         <div class="dl-box">
           <div>
             <div class="fname">おしベル 配布フォルダ</div>
@@ -874,6 +947,8 @@
         <p>お問い合わせは、公式X（<a href="https://x.com/oshbell_info" target="_blank" rel="noopener">@oshbell_info</a>）または公式メール（<a href="mailto:oshibell.official.jp@gmail.com">oshibell.official.jp@gmail.com</a>）までお願いいたします。なお、鉄道会社へのお問い合わせはお控えください。</p>
       </section>
     </main>
+
+    <button type="button" class="back-to-top" id="backToTop">↑ トップへ戻る</button>
 
     <footer>
       <div class="wrap foot-in">
@@ -1076,6 +1151,47 @@
         targets.forEach(function (t) {
           t.classList.add('reveal');
           io.observe(t);
+        });
+      })();
+    </script>
+    <script>
+      // お知らせは最新5件だけ表示し、残りはボタンで開閉する。
+      // JSが無い環境では全文がそのまま表示される（ボタンも出ない）。
+      (function () {
+        var list = document.getElementById('newsList');
+        var btn = document.getElementById('newsMore');
+        if (!list || !btn) return;
+        var items = list.children;
+        var SHOW = 5;
+        if (items.length <= SHOW) return;
+        var rest = items.length - SHOW;
+        var open = false;
+        function apply() {
+          for (var i = SHOW; i < items.length; i++) {
+            items[i].classList.toggle('news-hidden', !open);
+          }
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          btn.textContent = open
+            ? '過去のお知らせを閉じる'
+            : '過去のお知らせをもっと見る（残り' + rest + '件）';
+        }
+        btn.hidden = false;
+        apply();
+        btn.addEventListener('click', function () { open = !open; apply(); });
+      })();
+
+      // スクロール後に現れる「トップへ戻る」ボタン
+      (function () {
+        var btn = document.getElementById('backToTop');
+        if (!btn) return;
+        function onScroll() {
+          btn.classList.toggle('show', window.scrollY > 600);
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        btn.addEventListener('click', function () {
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
         });
       })();
     </script>
