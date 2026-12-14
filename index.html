@@ -215,6 +215,7 @@
         background: #12140f; color: var(--panel-ink); border: 1.5px solid #4a5049; border-radius: 7px;
         font-family: "IBM Plex Mono", monospace; font-size: 15px; font-weight: 600;
       }
+      .demo-desc { font-size: 13px; color: var(--panel-ink); margin: 0; line-height: 1.6; }
       .demo-source { font-size: 11.5px; color: var(--panel-dim); margin: 10px 0 0; line-height: 1.6; }
       .demo-source a { color: var(--panel-dim); text-decoration: underline; text-underline-offset: 3px; }
       .demo-source a:hover { color: var(--panel-ink); }
@@ -482,6 +483,7 @@
               </div>
               <label class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--panel-dim)" for="trackSelect">TRACK</label>
               <select class="track-select" id="trackSelect" aria-label="試聴する曲を選ぶ"></select>
+              <p class="demo-desc" id="demoDesc" aria-live="polite"></p>
             </div>
             <p class="demo-status" id="demoStatus" style="margin:12px 0 0">待機中 — Normal / VR-KT11-3</p>
             <p class="demo-source">試聴音源：フリー音源パック「<a href="https://booth.pm/ja/items/5996538" target="_blank" rel="noopener">VR-KT</a>」（改変・商用利用・再配布可、クレジット表記不要のフリー素材）を使用しています。配布ページ：<a href="https://booth.pm/ja/items/5996538" target="_blank" rel="noopener">BOOTH</a></p>
@@ -972,6 +974,7 @@
         var sel = document.getElementById('trackSelect');
         var grpNormal = document.getElementById('grpNormal');
         var grpSpecial = document.getElementById('grpSpecial');
+        var descEl = document.getElementById('demoDesc');
         var playing = false;
 
         // 試聴音源：フリー音源パック「VR-KT」全60曲（Normal 30曲＋Special 30曲）。
@@ -984,6 +987,44 @@
           'VR-KT54-5','VR-KT61-4','VR-KT62-2','VR-KT63-1','VR-KT64-4',
           'VR-KT65-3','VR-KT71-1','VR-KT72-2','VR-KT73-4','VR-KT74-1'
         ];
+        // 曲ごとの雰囲気の一言説明。音源60曲を解析し、響きの明るさ（スペクトル重心）・
+        // 音の動きの細かさ（オンセット密度）・旋律の高さ・長さから付けた目安。
+        var DESC = {
+          normal: {
+            'VR-KT11-3': '落ち着いた響き、ゆったりした流れ（約11秒）', 'VR-KT12-4': '明るめの響き、穏やかな歩み（約8秒）',
+            'VR-KT13-3': '明るめの響き、穏やかな歩み（約10秒）', 'VR-KT21-3': '柔らかい響き、ゆったりした流れ（約10秒）',
+            'VR-KT22-2': '明るくきらびやかな響き、穏やかな歩み、高めの旋律が目立つ（約8秒）', 'VR-KT31-3': '柔らかい響き、リズミカルな動き、低めの音が温かい（約25秒）',
+            'VR-KT32-3': '落ち着いた響き、ゆったりした流れ、低めの音が温かい（約16秒）', 'VR-KT33-2': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約14秒）',
+            'VR-KT34-4': '柔らかい響き、細かい音の動きで軽快（約17秒）', 'VR-KT35-4': '柔らかい響き、穏やかな歩み、低めの音が温かい（約18秒）',
+            'VR-KT36-1': '明るくきらびやかな響き、細かい音の動きで軽快（約18秒）', 'VR-KT37-3': '柔らかい響き、細かい音の動きで軽快（約17秒）',
+            'VR-KT41-5': '柔らかい響き、ゆったりした流れ（約16秒）', 'VR-KT42-5': '落ち着いた響き、ゆったりした流れ（約17秒）',
+            'VR-KT43-5': '柔らかい響き、ゆったりした流れ（約16秒）', 'VR-KT44-5': '柔らかい響き、穏やかな歩み（約16秒）',
+            'VR-KT45-5': '柔らかい響き、穏やかな歩み（約17秒）', 'VR-KT51-1': '明るくきらびやかな響き、細かい音の動きで軽快、低めの音が温かい（約19秒）',
+            'VR-KT52-5': '柔らかい響き、リズミカルな動き、低めの音が温かい（約20秒）', 'VR-KT53-5': '落ち着いた響き、リズミカルな動き、低めの音が温かい（約22秒）',
+            'VR-KT54-5': '柔らかい響き、穏やかな歩み、低めの音が温かい（約22秒）', 'VR-KT61-4': '柔らかい響き、ゆったりした流れ、低めの音が温かい（約12秒）',
+            'VR-KT62-2': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約16秒）', 'VR-KT63-1': '明るくきらびやかな響き、細かい音の動きで軽快（約9秒）',
+            'VR-KT64-4': '柔らかい響き、細かい音の動きで軽快、低めの音が温かい（約14秒）', 'VR-KT65-3': '柔らかい響き、穏やかな歩み（約18秒）',
+            'VR-KT71-1': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約10秒）', 'VR-KT72-2': '明るくきらびやかな響き、穏やかな歩み、高めの旋律が目立つ（約11秒）',
+            'VR-KT73-4': '柔らかい響き、ゆったりした流れ（約12秒）', 'VR-KT74-1': '明るくきらびやかな響き、細かい音の動きで軽快、高めの旋律が目立つ（約14秒）'
+          },
+          special: {
+            'VR-KT11-3': '柔らかい響き、ゆったりした流れ（約11秒）', 'VR-KT12-4': '明るめの響き、ゆったりした流れ（約8秒）',
+            'VR-KT13-3': '明るめの響き、穏やかな歩み（約10秒）', 'VR-KT21-3': '柔らかい響き、ゆったりした流れ、低めの音が温かい（約10秒）',
+            'VR-KT22-2': '明るくきらびやかな響き、穏やかな歩み、高めの旋律が目立つ（約8秒）', 'VR-KT31-3': '柔らかい響き、リズミカルな動き、低めの音が温かい（約25秒）',
+            'VR-KT32-3': '落ち着いた響き、ゆったりした流れ、低めの音が温かい（約16秒）', 'VR-KT33-2': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約14秒）',
+            'VR-KT34-4': '柔らかい響き、細かい音の動きで軽快（約17秒）', 'VR-KT35-4': '柔らかい響き、穏やかな歩み、低めの音が温かい（約18秒）',
+            'VR-KT36-1': '明るくきらびやかな響き、リズミカルな動き（約18秒）', 'VR-KT37-3': '柔らかい響き、細かい音の動きで軽快（約17秒）',
+            'VR-KT41-5': '柔らかい響き、ゆったりした流れ（約16秒）', 'VR-KT42-5': '柔らかい響き、ゆったりした流れ（約17秒）',
+            'VR-KT43-5': '柔らかい響き、ゆったりした流れ、高めの旋律が目立つ（約16秒）', 'VR-KT44-5': '柔らかい響き、穏やかな歩み（約16秒）',
+            'VR-KT45-5': '柔らかい響き、穏やかな歩み（約17秒）', 'VR-KT51-1': '明るくきらびやかな響き、細かい音の動きで軽快（約19秒）',
+            'VR-KT52-5': '明るめの響き、リズミカルな動き（約20秒）', 'VR-KT53-5': '柔らかい響き、穏やかな歩み（約22秒）',
+            'VR-KT54-5': '柔らかい響き、穏やかな歩み（約22秒）', 'VR-KT61-4': '柔らかい響き、ゆったりした流れ、低めの音が温かい（約12秒）',
+            'VR-KT62-2': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約16秒）', 'VR-KT63-1': '明るくきらびやかな響き、リズミカルな動き（約10秒）',
+            'VR-KT64-4': '柔らかい響き、細かい音の動きで軽快（約14秒）', 'VR-KT65-3': '柔らかい響き、ゆったりした流れ（約18秒）',
+            'VR-KT71-1': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約10秒）', 'VR-KT72-2': '明るくきらびやかな響き、リズミカルな動き、高めの旋律が目立つ（約11秒）',
+            'VR-KT73-4': '柔らかい響き、ゆったりした流れ（約12秒）', 'VR-KT74-1': '明るくきらびやかな響き、細かい音の動きで軽快、高めの旋律が目立つ（約14秒）'
+          }
+        };
         var group = 'normal'; // 'normal' | 'special'
         var groupLabel = { normal: 'Normal', special: 'Special' };
 
@@ -996,6 +1037,10 @@
           return 'assets/vrkt/' + group + '/' + currentName() + '.mp3';
         }
         function label() { return groupLabel[group] + ' / ' + currentName(); }
+        function updateDesc() {
+          var d = DESC[group] && DESC[group][currentName()];
+          descEl.textContent = d ? '雰囲気の目安（音源解析より）：' + d : '';
+        }
 
         function fillTracks(keep) {
           var prev = keep || sel.value;
@@ -1072,6 +1117,7 @@
         }
 
         function onSelectionChanged() {
+          updateDesc();
           var keepPlaying = wantPlay;
           loadTrack();
           if (keepPlaying) {
@@ -1127,6 +1173,7 @@
         });
 
         fillTracks(TRACKS[0]);
+        updateDesc();
         loadTrack();
         setIdleUI();
       })();

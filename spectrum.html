@@ -43,6 +43,24 @@
         line-height: 1.55;
         -webkit-text-size-adjust: 100%;
       }
+      .site-topbar {
+        position: sticky; top: 0; z-index: 50;
+        background: rgba(8, 9, 11, .92);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(6px);
+      }
+      .site-topbar-in {
+        max-width: 1180px; margin: 0 auto; padding: 8px 14px;
+        display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap;
+      }
+      .site-topbar .brand-name { font-weight: 900; font-size: 15px; letter-spacing: .04em; color: var(--ink); }
+      .site-topbar .brand-name span { color: var(--amber); }
+      .site-topbar nav { display: flex; gap: 2px 4px; flex-wrap: wrap; margin-left: auto; }
+      .site-topbar nav a {
+        color: var(--ink-dim); text-decoration: none; font-size: 13.5px; font-weight: 500;
+        padding: 6px 10px; min-height: 32px; display: inline-flex; align-items: center; border-radius: 6px;
+      }
+      .site-topbar nav a:hover { color: var(--amber); background: var(--panel-2); }
       #app { max-width: 1180px; margin: 0 auto; padding: 14px 14px 40px; }
 
       /* ---------- faceplate header ---------- */
@@ -279,6 +297,15 @@
     </style>
   </head>
   <body>
+    <div class="site-topbar">
+      <div class="site-topbar-in">
+        <span class="brand-name">おしベル<span>♪</span></span>
+        <nav aria-label="サイト内メニュー">
+          <a href="index.html">← 公式サイトへ戻る</a>
+          <a href="cutter.html">おしベルカッター</a>
+        </nav>
+      </div>
+    </div>
     <div id="app">
       <header class="faceplate">
         <div class="brand">
