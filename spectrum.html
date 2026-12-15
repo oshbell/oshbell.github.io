@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>音鉄スペクトラムプレイヤー｜おしベル公式サイト 便利ツール</title>
-    <meta name="description" content="音鉄のためのスペクトラム／波形プレイヤー。48バンドアナライザ表示、速度・ピッチ調整、リバーブ／エコー、スペクトラム部分だけのWebM動画書き出し、おしベルカッター（サイト版）との連携に対応。音源は端末内でのみ再生され、外部送信されません。" />
+    <meta name="description" content="音鉄のためのスペクトラム／波形プレイヤー。動画ファイルの音声読み込み（映像は表示しません）、48バンドアナライザ表示、速度・ピッチ調整、リバーブ／エコー、スペクトラム部分だけのWebM動画書き出し、おしベルカッター（サイト版）との連携に対応。音源は端末内でのみ再生され、外部送信されません。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -225,6 +225,7 @@
       .playlist li.active { background: rgba(255,176,46,.08); box-shadow: inset 3px 0 0 var(--amber); }
       .playlist .idx { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); width: 2em; text-align: right; flex: none; }
       .playlist .nm { flex: 1; min-width: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .playlist .vbadge { font-size: 10px; line-height: 1; padding: 3px 5px; border: 1px solid var(--cyan); border-radius: 3px; color: var(--cyan); flex: none; }
       .playlist .dur { font-family: var(--mono); font-size: 11.5px; color: var(--ink-dim); flex: none; }
       .playlist .memo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); flex: none; visibility: hidden; }
       .playlist li.has-memo .memo-dot { visibility: visible; }
@@ -311,19 +312,19 @@
         <div class="brand">
           <span class="en">ONTETSU SPECTRUM PLAYER</span>
           <span class="ja">音鉄スペクトラムプレイヤー</span>
-          <span class="ver">Ver 1.4</span>
+          <span class="ver">Ver 1.5</span>
         </div>
         <p class="privacy-note">音源ファイルは<b>端末内でのみ再生</b>します。アップロード・外部送信は一切しません。</p>
       </header>
 
       <section class="panel loader" aria-label="ファイル読み込み">
-        <div class="dz" id="dropZone" role="button" tabindex="0" aria-label="音声ファイルをドロップ、またはクリックして選択">
+        <div class="dz" id="dropZone" role="button" tabindex="0" aria-label="音声・動画ファイルをドロップ、またはクリックして選択">
           <span class="dz-icon">▤</span>
-          <span>音声ファイルをここへドラッグ＆ドロップ（複数可）<br />クリックでも選択できます</span>
+          <span>音声・動画ファイルをここへドラッグ＆ドロップ（複数可）<br />クリックでも選択できます（動画は音声のみ再生します）</span>
         </div>
         <button class="btn amber" id="btnFiles" type="button">ファイルを開く</button>
         <button class="btn" id="btnFolder" type="button">フォルダを開く</button>
-        <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.oga,.flac,.aac,.opus,.webm,.m4b" multiple hidden />
+        <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.oga,.flac,.aac,.opus,.webm,.m4b,.mp4,.m4v,.mov,.mkv,.3gp,.3gpp,.avi,.wmv,.mpg,.mpeg,.ts,.mts" multiple hidden />
         <input type="file" id="folderInput" webkitdirectory multiple hidden />
       </section>
 
@@ -502,7 +503,7 @@
           <section class="panel" aria-label="プレイリスト">
             <h2>PLAYLIST <span class="h2-ja">プレイリスト</span></h2>
             <ol class="playlist" id="playlist"></ol>
-            <p class="empty-note" id="playlistEmpty">まだ何も読み込まれていません。上の欄から音声ファイルを追加してください。</p>
+            <p class="empty-note" id="playlistEmpty">まだ何も読み込まれていません。上の欄から音声・動画ファイルを追加してください。</p>
           </section>
 
           <section class="panel" aria-label="トラックメモ">
@@ -520,18 +521,18 @@
 
 
     <footer style="max-width:1180px;margin:0 auto;padding:0 14px 36px;font-size:12.5px;color:#8b96a1;line-height:1.8">
-      <p style="margin:0 0 6px">音鉄スペクトラムプレイヤー Ver 1.4 は、おしベル公式サイトの便利ツールとして公開しています。おしベル本体とは別のツールです。</p>
+      <p style="margin:0 0 6px">音鉄スペクトラムプレイヤー Ver 1.5 は、おしベル公式サイトの便利ツールとして公開しています。おしベル本体とは別のツールです。</p>
       <p style="margin:0 0 6px">音源ファイルはお使いの端末の中でのみ再生・処理され、アップロード・外部送信は一切しません。本ツールについて、鉄道会社など現業機関へのお問い合わせはおやめください。本ツールは各鉄道会社とは一切関係がありません。</p>
       <p style="margin:0"><a href="index.html" style="color:#57c7e3">おしベル♪ 公式サイトへ戻る</a>　／　© ろくごー　※共同制作：Muse（AI）　／　連絡先：X <a href="https://x.com/oshbell_info" target="_blank" rel="noopener" style="color:#57c7e3">@oshbell_info</a> ／ メール <a href="mailto:oshibell.official.jp@gmail.com" style="color:#57c7e3">oshibell.official.jp@gmail.com</a>（感想・不具合報告はこちらへ）</p>
     </footer>
 
-    <div id="dropOverlay">音声ファイルをドロップして読み込み</div>
+    <div id="dropOverlay">音声・動画ファイルをドロップして読み込み</div>
 
 <script src="tools-handoff.js"></script>
 <script>
 "use strict";
 /* =========================================================
-   音鉄スペクトラムプレイヤー Ver 1.4
+   音鉄スペクトラムプレイヤー Ver 1.5
    - 48バンドアナライザ (FFT 8192 / 対数配分 / ピークホールド)
    - 全体波形 + クリックシーク
    - 速度・ピッチ独立調整 (WSOLAタイムストレッチ + 再生レート)
@@ -542,6 +543,8 @@
    - スペクトラム動画書き出し (スペクトラム部分のみを canvas.captureStream + MediaRecorder で WebM 化)
    - 区間マーカー (開始/終了・区間ループ) と、おしベルカッター サイト版との
      双方向連携 (IndexedDB 受け渡し、tools-handoff.js。サイト版同士のみ)
+   - 動画ファイル対応 (Ver 1.5): mp4/webm/mov 等の音声トラックだけを
+     デコードして再生 (映像は表示しない)。カッター連携では元動画を渡す
    音源ファイルは端末内のみで処理し、外部送信しない。
    ========================================================= */
 
@@ -868,9 +871,9 @@ function loadTrack(index, autoplay) {
     buildWavePeaks();
     $("timeTot").textContent = fmtTime(buf.duration);
     var chLabel = buf.numberOfChannels === 1 ? "1ch（モノラル）" : buf.numberOfChannels === 2 ? "2ch（ステレオ）" : buf.numberOfChannels + "ch";
-    var kbps = buf.duration > 0 ? Math.round(tr.file.size * 8 / buf.duration / 1000) : 0;
+    var kbps = (!tr.isVideo && buf.duration > 0) ? Math.round(tr.file.size * 8 / buf.duration / 1000) : 0;
     $("fileInfo").innerHTML =
-      "<span>FORMAT <b>" + escHtml(extOf(tr.name)) + "</b></span>" +
+      "<span>FORMAT <b>" + escHtml(extOf(tr.name)) + (tr.isVideo ? "（動画・音声のみ）" : "") + "</b></span>" +
       "<span>SAMPLE RATE <b>" + buf.sampleRate.toLocaleString("en-US") + " Hz</b></span>" +
       "<span>CHANNELS <b>" + chLabel + "</b></span>" +
       "<span>SIZE <b>" + fmtBytes(tr.file.size) + "</b></span>" +
@@ -882,7 +885,12 @@ function loadTrack(index, autoplay) {
     else updateTransportUI();
   }).catch(function (err) {
     if (curIndex !== index) return;
-    setStatus("読み込めませんでした（対応形式でない可能性があります）: " + tr.name, true);
+    var reason = (err && (err.name || err.message)) ? " [" + (err.name || "") + (err.message ? ": " + err.message : "") + "]" : "";
+    if (tr.isVideo) {
+      setStatus("動画の音声を読み込めませんでした（コーデック非対応、または音声トラックがない可能性があります）: " + tr.name + reason, true);
+    } else {
+      setStatus("読み込めませんでした（対応形式でない可能性があります）: " + tr.name + reason, true);
+    }
     updateTransportUI();
   });
 }
@@ -899,6 +907,8 @@ function renderPlaylist() {
     if (memo) li.className += " has-memo";
     var idx = document.createElement("span"); idx.className = "idx"; idx.textContent = (i + 1);
     var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = tr.name; nm.title = tr.name;
+    var vb = null;
+    if (tr.isVideo) { vb = document.createElement("span"); vb.className = "vbadge"; vb.textContent = "動画"; vb.title = "動画ファイル（音声のみ再生）"; }
     var dot = document.createElement("span"); dot.className = "memo-dot"; dot.title = "メモあり";
     var dur = document.createElement("span"); dur.className = "dur";
     dur.textContent = tr.duration ? fmtTime(tr.duration) : "--:--";
@@ -908,7 +918,7 @@ function renderPlaylist() {
       ev.stopPropagation();
       removeTrack(i);
     });
-    li.appendChild(idx); li.appendChild(nm); li.appendChild(dot); li.appendChild(dur); li.appendChild(rm);
+    li.appendChild(idx); li.appendChild(nm); if (vb) li.appendChild(vb); li.appendChild(dot); li.appendChild(dur); li.appendChild(rm);
     li.addEventListener("click", function () {
       if (i === curIndex && curBuffer) { playing ? pausePlayback() : startPlayback(currentPos()); }
       else loadTrack(i, true);
@@ -936,19 +946,28 @@ function removeTrack(i) {
 
 /* ---------- file intake ---------- */
 var AUDIO_EXT = /\.(mp3|m4a|wav|wave|ogg|oga|flac|aac|opus|webm|m4b|aif|aiff)$/i;
+var VIDEO_EXT = /\.(mp4|m4v|mov|mkv|3gp|3gpp|avi|wmv|mpg|mpeg|ts|mts)$/i;
+function isVideoFile(f) {
+  if (f.type && f.type.indexOf("video/") === 0) return true;
+  if (f.type && f.type.indexOf("audio/") === 0) return false;
+  return VIDEO_EXT.test(f.name);
+}
 function isAudioFile(f) {
   return (f.type && f.type.indexOf("audio/") === 0) || AUDIO_EXT.test(f.name);
+}
+function isMediaFile(f) {
+  return isVideoFile(f) || isAudioFile(f);
 }
 function addFiles(fileList) {
   var added = 0;
   var wasEmpty = tracks.length === 0;
   for (var i = 0; i < fileList.length; i++) {
     var f = fileList[i];
-    if (!isAudioFile(f)) continue;
-    tracks.push({ file: f, name: f.name, url: URL.createObjectURL(f), duration: null, markers: { start: null, end: null } });
+    if (!isMediaFile(f)) continue;
+    tracks.push({ file: f, name: f.name, url: URL.createObjectURL(f), duration: null, isVideo: isVideoFile(f), markers: { start: null, end: null } });
     added++;
   }
-  if (!added) { setStatus("音声ファイルが見つかりませんでした。", false); return; }
+  if (!added) { setStatus("音声・動画ファイルが見つかりませんでした。", false); return; }
   renderPlaylist();
   setStatus(added + " 件を追加しました。", false);
   if (wasEmpty) loadTrack(0, false);
@@ -1557,7 +1576,7 @@ $("btnMarkLoop").addEventListener("click", function () {
 });
 $("btnToCutter").addEventListener("click", function () {
   if (curIndex < 0 || !tracks[curIndex]) {
-    setStatus("先に音声ファイルを読み込んでください。", true);
+    setStatus("先に音声・動画ファイルを読み込んでください。", true);
     return;
   }
   if (!window.OshbellHandoff) {
@@ -1645,6 +1664,7 @@ window.__spectrum = {
   getState: function () {
     return {
       tracks: tracks.map(function (t) { return t.name; }),
+      trackIsVideo: tracks.map(function (t) { return !!t.isVideo; }),
       curIndex: curIndex,
       hasBuffer: !!curBuffer,
       duration: curBuffer ? curBuffer.duration : 0,
