@@ -370,6 +370,7 @@
             </div>
             <div class="marker-row">
               <button class="btn amber" id="btnToCutter" type="button">カッターで切る →</button>
+              <button class="btn amber" id="btnToOshbell" type="button">おしベルで試し鳴らし →</button>
               <span class="marker-disp">今のファイルとマーカー区間を、おしベルカッター（サイト版）へ渡して開きます。受け渡しはブラウザの中だけで行われ、音源は外部に送信されません。同梱版・単体版のカッターとは連携できません。</span>
             </div>
           </section>
@@ -1600,6 +1601,66 @@ $("btnToCutter").addEventListener("click", function () {
     target.abort();
     setStatus("カッターへ渡せませんでした: " + ((err && err.message) || err), true);
   });
+});
+/* おしベル（サイト版 app.html）へマーカー区間（無ければ全体）を渡して試し鳴らし */
+function v15EncodeWavSection(buffer, start, end) {
+  var sr = buffer.sampleRate;
+  var s0 = Math.max(0, Math.floor(start * sr));
+  var s1 = Math.min(buffer.length, Math.ceil(end * sr));
+  var frames = Math.max(1, s1 - s0);
+  var chs = Math.min(2, buffer.numberOfChannels);
+  var bytes = 44 + frames * chs * 2;
+  var ab = new ArrayBuffer(bytes), dv = new DataView(ab);
+  function wstr(o, t) { for (var i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); }
+  wstr(0, "RIFF"); dv.setUint32(4, bytes - 8, true); wstr(8, "WAVEfmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, chs, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * chs * 2, true);
+  dv.setUint16(32, chs * 2, true); dv.setUint16(34, 16, true); wstr(36, "data");
+  dv.setUint32(40, frames * chs * 2, true);
+  var chans = [];
+  for (var c = 0; c < chs; c++) chans.push(buffer.getChannelData(c));
+  var pos = 44;
+  for (var i = 0; i < frames; i++) {
+    for (var c2 = 0; c2 < chs; c2++) {
+      var v = Math.max(-1, Math.min(1, chans[c2][s0 + i] || 0));
+      dv.setInt16(pos, Math.round(v * 32767), true); pos += 2;
+    }
+  }
+  return ab;
+}
+$("btnToOshbell").addEventListener("click", function () {
+  if (curIndex < 0 || !tracks[curIndex] || !curBuffer) {
+    setStatus("先に音声・動画ファイルを読み込んでください。", true);
+    return;
+  }
+  if (!window.OshbellHandoff) {
+    setStatus("受け渡し機能を読み込めませんでした。ページを再読み込みしてください。", true);
+    return;
+  }
+  var tr = tracks[curIndex];
+  var mk = curMarkers();
+  var start = (mk && mk.start !== null) ? mk.start : 0;
+  var end = (mk && mk.end !== null && mk.end > start) ? mk.end : curBuffer.duration;
+  var target = OshbellHandoff.openTarget("app.html");
+  setStatus("おしベルへ受け渡し中…", true);
+  try {
+    var blob = new Blob([v15EncodeWavSection(curBuffer, start, end)], { type: "audio/wav" });
+    var name = String(tr.name || "track").replace(/\.[^.]+$/, "") + ".wav";
+    OshbellHandoff.send({
+      from: "spectrum", to: "oshbell", name: name, type: "audio/wav", blob: blob,
+      sourceName: tr.name, sourceStart: Math.round(start * 100) / 100,
+      sourceEnd: Math.round(end * 100) / 100
+    }).then(function (id) {
+      setStatus("おしベルを開きました（区間を渡しています）。", false);
+      target.go("app.html?handoff=" + encodeURIComponent(id) + "&from=spectrum");
+    }).catch(function (err) {
+      target.abort();
+      setStatus("おしベルへ渡せませんでした: " + ((err && err.message) || err), true);
+    });
+  } catch (err) {
+    target.abort();
+    setStatus("区間の音声化に失敗しました: " + ((err && err.message) || err), true);
+  }
 });
 /* receive a segment sent from the cutter (site version) */
 function receiveFromCutter() {

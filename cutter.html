@@ -142,6 +142,7 @@
   </div>
   <div class="row">
     <button id="btnToSpectrum" disabled>スペクトラムで確認 →</button>
+    <button id="btnToOshbell" disabled>おしベルで試し鳴らし →</button>
     <span class="note" id="toSpectrumNote">選択中の範囲を音声として、音鉄スペクトラムプレイヤーへ渡して開きます（ブラウザの中だけの受け渡しで、外部送信はしません。連携はサイト版同士のみです）。</span>
   </div>
 </section>
@@ -1550,7 +1551,7 @@ function activateEntry(entry){
   $("fileInfo").textContent=entry.info||"";
   renderFileList(); renderSegs(); renderCands(); syncSelInputs(); draw();
   const has=!!buffer;
-  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum"].forEach(function(id){ $(id).disabled=!has; });
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum","btnToOshbell"].forEach(function(id){ $(id).disabled=!has; });
   updateTimeDisp(0);
   updateVideoMethodNote();
 }
@@ -1576,7 +1577,7 @@ function clearCurrentState(){
   $("videoBox").style.display="none";
   $("fileInfo").textContent="まだファイルが開かれていません。";
   renderSegs(); renderCands(); syncSelInputs(); draw(); updateTimeDisp(0);
-  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum"].forEach(function(id){ $(id).disabled=true; });
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum","btnToOshbell"].forEach(function(id){ $(id).disabled=true; });
 }
 
 function fmt(t){ return (Math.round(t*100)/100).toFixed(2); }
@@ -1677,7 +1678,7 @@ function installDecoded(buf, name){
   sel={start:0, end:buf.duration};
   segments=[]; segSeq=0; candidates=[];
   computePeaks(); renderSegs(); renderCands(); syncSelInputs(); draw();
-  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum"].forEach(function(id){ $(id).disabled=false; });
+  ["btnPlay","btnStop","btnPlaySel","btnLoopSel","btnStartHere","btnEndHere","btnSelAll","btnAddSeg","btnDetectSil","btnDetectRep","btnToSpectrum","btnToOshbell"].forEach(function(id){ $(id).disabled=false; });
   updateTimeDisp(0);
   syncEntryFromGlobals();
 }
@@ -2862,6 +2863,34 @@ function sendRangeToSpectrum(start, end, segName){
 }
 $("btnToSpectrum").addEventListener("click", function(){
   sendRangeToSpectrum(sel.start, sel.end, null);
+});
+// おしベル（サイト版 app.html）へ選択範囲を渡して試し鳴らし（Ver 1.5 連携）
+function sendRangeToOshbell(start, end, segName){
+  if(!buffer || !channels){ alert("先に音声・動画ファイルを開いてください。"); return; }
+  if(!(end-start>=0.01)){ alert("範囲が選ばれていません。波形をドラッグするか、開始・終了の数字で範囲を指定してからお試しください。"); return; }
+  if(!window.OshbellHandoff){ alert("受け渡し機能を読み込めませんでした。ページを再読み込みしてください。"); return; }
+  const target=OshbellHandoff.openTarget("app.html");
+  try{
+    const ab=cutterEncodeWAV(channels, buffer.sampleRate, start, end);
+    const blob=new Blob([ab], {type:"audio/wav"});
+    const name=(segName || (baseName+"_"+fmt(start)+"-"+fmt(end)))+".wav";
+    OshbellHandoff.send({
+      from:"cutter", to:"oshbell", name:name, type:"audio/wav", blob:blob,
+      sourceName:(curEntry && curEntry.name) || baseName,
+      sourceStart:Math.round(start*100)/100, sourceEnd:Math.round(end*100)/100
+    }).then(function(id){
+      target.go("app.html?handoff="+encodeURIComponent(id)+"&from=cutter");
+    }).catch(function(err){
+      target.abort();
+      alert("おしベルへ渡せませんでした："+((err&&err.message)||err));
+    });
+  }catch(err){
+    target.abort();
+    alert("区間の音声化に失敗しました："+((err&&err.message)||err));
+  }
+}
+$("btnToOshbell").addEventListener("click", function(){
+  sendRangeToOshbell(sel.start, sel.end, null);
 });
 // スペクトラムプレイヤーからの受け取り（ファイル＋マーカー区間）
 async function receiveFromSpectrum(){
