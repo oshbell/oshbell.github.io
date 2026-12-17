@@ -810,7 +810,16 @@
       .gap-val { font-weight: 800; color: #33322c; font-size: 15px; font-variant-numeric: tabular-nums; min-width: 3.4em; }
       /* 速度・ピッチの現在値表示 */
       .fx-val { font-weight: 800; color: #33322c; font-size: 15px; font-variant-numeric: tabular-nums; min-width: 5.4em; flex: none; }
-      .fx-val.is-zero { color: #c21440; }
+            .fx-val.is-zero { color: #c21440; }
+      /* 音質劣化カスタム詳細（個別つまみ）：折りたたみ内に収め初期表示はシンプルに */
+      .degrade-custom { flex: 1 1 260px; min-width: 0; border: 1px solid rgba(128,128,128,.35); border-radius: 8px; padding: 6px 10px; }
+      .degrade-custom summary { cursor: pointer; font-weight: 800; font-size: 14px; color: #3c3a33; padding: 4px 0; }
+      .degrade-custom .dc-state { font-weight: 800; color: #c21440; font-size: 12px; margin-left: 8px; }
+      .degrade-custom .dc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+      .degrade-custom .dc-cap { font-size: 13px; font-weight: 800; color: #55534a; flex: 0 0 11.5em; }
+      .degrade-custom .dc-val { min-width: 6.5em; }
+      .degrade-custom .dc-note { font-size: 13px; font-weight: 700; color: #3c3a33; margin: 8px 0 4px; line-height: 1.6; }
+      @media (max-width: 560px) { .degrade-custom .dc-cap { flex-basis: 100%; } }
       /* ピッチスライダー：0（中央）の位置が一目で分かる目印つきラッパー */
       .slider-wrap { position: relative; flex: 1 1 140px; min-width: 0; display: flex; align-items: center; }
       .slider-wrap input[type="range"] { flex: 1 1 auto; width: 100%; }
@@ -1043,6 +1052,11 @@
     .ext-result .grp { font-size: 11px; color: #77735f; white-space: nowrap; }
     .ext-panel { width: min(560px, 94vw); margin: 16px auto 0; background: linear-gradient(180deg,#262b28,#171a18); color: #f2f0e6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; text-align: left; box-shadow: 0 8px 20px rgba(74,50,8,.4), inset 0 1px 2px rgba(255,255,255,.25), inset 0 -2px 5px rgba(0,0,0,.6); }
     .ext-panel h2 { font-size: 17px; font-weight: 800; letter-spacing: .08em; color: #fff; margin: 0 0 4px; }
+    /* 拡張パネル全体の開閉（見出し行のトグル。閉じてもエフェクト系パネルは対象外） */
+    .ext-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ext-head h2 { margin: 0; }
+    .ext-collapse-btn { min-height: 32px; padding: 5px 12px; font-size: 12px; flex: none; }
+    #extPanel.ext-collapsed > .ext-sec { display: none !important; }
     .ext-sec { border-top: 1px solid rgba(255,255,255,.14); padding-top: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
     .ext-sec h3 { font-size: 13px; font-weight: 800; margin: 0; color: #ffb340; letter-spacing: .08em; }
     /* 音源フォルダ（メイン画面のメロディ選択の直上へ移設した単独パネル） */
@@ -1753,7 +1767,7 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.5.1</span>
+            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.6</span>
           </div>
           <div class="row">
             <span class="cap" id="capSearch">検索</span>
@@ -1886,7 +1900,7 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span class="src-name">スイッチONのときは、メロディと放送が重なって鳴っている間だけ、メロディの音量が約35%までなめらかに下がります（放送の音量は変わりません）。放送が終わると元の音量になめらかに戻ります。OFFのときは両方とも元の音量で鳴ります。設定は保存されます</span>
+            <span class="src-name">スイッチONのときは、メロディと放送が重なって鳴っている間だけ、メロディの音量が設定した割合（初期35%。下の「音の詳細設定」で変更できます）までなめらかに下がります（放送の音量は変わりません）。放送が終わると元の音量になめらかに戻ります。OFFのときは両方とも元の音量で鳴ります。設定は保存されます</span>
           </div>
           <div class="row">
             <span class="cap" id="capVol">音量</span>
@@ -1996,7 +2010,55 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span class="src-name">押すとバーの値と劣化の質感（帯域・デジタル劣化・歪み・ノイズの組み合わせ）が一括で切り替わります。バーを手で動かすとプリセットは解除され、カスタム状態になります</span>
+            <span class="src-name">押すとバーの値と劣化の質感（帯域・デジタル劣化・歪み・ノイズの組み合わせ）が一括で切り替わります。バーを手で動かすとプリセットは解除され、カスタム状態になります。下の「カスタム詳細」を開くと、帯域・ビット数・歪みなどを1つずつ細かく調整できます</span>
+          </div>
+          <div id="pcEnvBlock">
+            <div class="row">
+              <span class="cap" id="capEnv">駅環境</span>
+              <div class="seg" role="group" aria-labelledby="capEnv" id="extEnvRow">
+                <button type="button" data-env="ground">地上駅</button>
+                <button type="button" data-env="underground">地下駅</button>
+                <button type="button" data-env="elevated">高架駅</button>
+                <button type="button" data-env="indoor">屋内（地下街・コンコース）</button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="cap" aria-hidden="true"></span>
+              <span class="src-name">駅環境は、響きと音質（残響・反響・定位・音質劣化）だけを切り替えます。曲・放送・音量などは変わりません</span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="cap" aria-hidden="true"></span>
+            <details class="degrade-custom" id="degradeCustomDetails">
+              <summary>カスタム詳細（個別つまみ）<span class="dc-state" id="degradeCustomState"></span></summary>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcLp">ローパス（高音カット）</span><input type="range" id="dcLp" min="0" max="1000" step="1" value="1000" aria-labelledby="cap_dcLp" /><span class="fx-val dc-val" id="dcLpVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcHp">ハイパス（低音カット）</span><input type="range" id="dcHp" min="0" max="1000" step="10" value="0" aria-labelledby="cap_dcHp" /><span class="fx-val dc-val" id="dcHpVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcBits">ビット数（量子化）</span><input type="range" id="dcBits" min="3" max="16" step="0.5" value="16" aria-labelledby="cap_dcBits" /><span class="fx-val dc-val" id="dcBitsVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcHold">サンプルホールド</span><input type="range" id="dcHold" min="1" max="32" step="1" value="1" aria-labelledby="cap_dcHold" /><span class="fx-val dc-val" id="dcHoldVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcDrive">歪み</span><input type="range" id="dcDrive" min="0" max="100" step="1" value="0" aria-labelledby="cap_dcDrive" /><span class="fx-val dc-val" id="dcDriveVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcNoise">ノイズ量</span><input type="range" id="dcNoise" min="0" max="100" step="1" value="0" aria-labelledby="cap_dcNoise" /><span class="fx-val dc-val" id="dcNoiseVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcWobble">揺れ（音量のゆらぎ）</span><input type="range" id="dcWobble" min="0" max="100" step="1" value="0" aria-labelledby="cap_dcWobble" /><span class="fx-val dc-val" id="dcWobbleVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcMakeup">レベル補正</span><input type="range" id="dcMakeup" min="50" max="150" step="1" value="100" aria-labelledby="cap_dcMakeup" /><span class="fx-val dc-val" id="dcMakeupVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcPeakFreq">ピーキング周波数</span><input type="range" id="dcPeakFreq" min="0" max="1000" step="1" value="700" aria-labelledby="cap_dcPeakFreq" /><span class="fx-val dc-val" id="dcPeakFreqVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcPeakGain">ピーキングゲイン</span><input type="range" id="dcPeakGain" min="-12" max="12" step="0.5" value="0" aria-labelledby="cap_dcPeakGain" /><span class="fx-val dc-val" id="dcPeakGainVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcCompThresh">コンプ閾値</span><input type="range" id="dcCompThresh" min="-60" max="0" step="1" value="-18" aria-labelledby="cap_dcCompThresh" /><span class="fx-val dc-val" id="dcCompThreshVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_dcCompRatio">コンプレシオ</span><input type="range" id="dcCompRatio" min="1" max="20" step="0.1" value="1" aria-labelledby="cap_dcCompRatio" /><span class="fx-val dc-val" id="dcCompRatioVal"></span></div>
+              <p class="dc-note">つまみは今のプリセット（またはバーの値）の質感に同期しています。どれか1つでも手で動かすとプリセットは解除され、その質感のまま個別調整のカスタム状態になります（再生中でも即座に反映されます）。音質劣化バーが0%でも、つまみを動かせばその質感が効きます。全部を元の音の値（ローパス19kHz・ハイパス0Hz・16bit・ホールド1倍・歪み／ノイズ／揺れ0%・レベル補正×1.00・ピーキング0dB・コンプレシオ1）に戻すと、完全バイパス（元の音）に戻ります。プリセットやバーを操作し直すと個別調整はリセットされ、つまみはその質感に同期し直します。設定は保存されます</p>
+            </details>
+          </div>
+          <div class="row">
+            <span class="cap" aria-hidden="true"></span>
+            <details class="degrade-custom" id="fxDetailDetails">
+              <summary>音の詳細設定（ダッキング量・操作音・残響・自動パン）</summary>
+              <div class="dc-row"><span class="dc-cap" id="cap_duckLevel">ダッキング量（放送中のメロディ音量）</span><input type="range" id="duckLevel" min="0" max="100" step="1" value="35" aria-labelledby="cap_duckLevel" /><span class="fx-val dc-val" id="duckLevelVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_opVolDetail">操作音の音量</span><input type="range" id="opVolDetail" min="0" max="100" step="1" value="50" aria-labelledby="cap_opVolDetail" /><span class="fx-val dc-val" id="opVolDetailVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_reverbDur">リバーブ残響時間</span><input type="range" id="reverbDur" min="0.3" max="6" step="0.1" value="1.8" aria-labelledby="cap_reverbDur" /><span class="fx-val dc-val" id="reverbDurVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_reverbSize">リバーブ部屋サイズ感</span><input type="range" id="reverbSize" min="0" max="100" step="1" value="50" aria-labelledby="cap_reverbSize" /><span class="fx-val dc-val" id="reverbSizeVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_autoPan">自動パン（左右の揺れ）</span><div class="seg"><button type="button" id="autoPanToggle" aria-pressed="false">自動パン：OFF</button></div><span class="fx-val dc-val" id="autoPanState"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_autoPanRate">自動パン速度</span><input type="range" id="autoPanRate" min="0.05" max="2" step="0.05" value="0.25" aria-labelledby="cap_autoPanRate" /><span class="fx-val dc-val" id="autoPanRateVal"></span></div>
+              <div class="dc-row"><span class="dc-cap" id="cap_autoPanWidth">自動パン幅</span><input type="range" id="autoPanWidth" min="0" max="100" step="1" value="50" aria-labelledby="cap_autoPanWidth" /><span class="fx-val dc-val" id="autoPanWidthVal"></span></div>
+              <p class="dc-note">ダッキング量は「重なり時の音量減衰」がONのとき、放送と重なっている間のメロディ音量です（初期35%）。操作音の音量はON／OFF／軽押しとバリエーション全部に効き、拡張パネルの操作音音量と連動します。残響時間と部屋サイズ感はリバーブの響き方だけを変えます（リバーブ量が0のときは効きません。マイナス側の逆相仕様もそのままです。初期値は従来の響きと同じです）。自動パンは手動の立体音響（定位）を中心に左右へ揺らします（OFFで従来通り）。設定は保存されます</p>
+            </details>
           </div>
           <div class="row">
             <span class="cap" id="capComm">通信環境</span>
@@ -2020,7 +2082,9 @@
               <button type="button" id="gapPlus" aria-label="無音を長くする">＋</button>
             </div>
             <span class="gap-val" id="gapVal">0.5秒</span>
-            <span class="src-name">音が止まってから次の音が始まるまでの間隔</span>
+            <span class="src-name">音が止まってから次の音が始まるまでの間隔。数値欄でミリ秒単位（0〜3000ms・10ms刻み）でも設定できます</span>
+            <span class="seg pitch-stepper"><input type="number" class="pitch-num" id="gapMs" min="0" max="3000" step="10" value="500" inputmode="numeric" aria-label="無音の長さ（ミリ秒）" /></span>
+            <span class="pitch-num-unit">ms</span>
           </div>
           <div class="serial-bar" id="serialBar" hidden>
             <span class="serial-bar-title">実機スイッチ（USB）</span>
@@ -2216,15 +2280,18 @@
             <p class="mic-status" id="diaStatus" role="status">指定した時刻に、下のシーケンス設定どおりの流れを自動で実行します。</p>
             <p class="ext-note">流れは会社や駅の運用に合わせて組み替えられます：各ステップの有効／無効、ベル停止条件（秒数／コーラス数）、放送のタイミング（ベル停止と同時／停止の○秒後／ドア閉の後）、各間隔（秒）を設定でき、名前を付けてプリセット保存できます（設定・プリセット・表示状態はこのブラウザに保存されます）。ドア閉は既存のドアスイッチパネルの「閉」と同じ操作で、選択中のドア音源で鳴ります。ホームドア閉は、ドア開閉連動がONでドア閉ステップも有効なときは連動側に任せて重ねて鳴らしません。扱い方式によっては、ベル停止は選択中の方式の止まり方になります。シャッフルがONのときは、発車ベルONのタイミングでシャッフル抽選が走り、その選曲で鳴ります（再生は1回だけです）。シナリオモード中はダイヤ発車を使えません（予約・実行は自動で取り消されます）。発車合図ステップは、通常モードでは合図の発出（時刻の記録・表示）として動作します。従来型＋箱メーカーが光波／旭電通のときは、シーケンス実行時にレピーターが自動で「進行」に切り替わります（発車ベルONの直前と発車合図の到達時。予約だけでは切り替わりません）。設定とプリセットは「書き出し」でJSONファイルに保存でき、「読み込み」で取り込めます（通常版とも相互に読み込みできます）。</p>
           </section>
-          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">build 2026-11-30-4</p>
+          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.6 / build 2026-12-17</p>
         </section>
 
-        <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf）をご覧ください。</p>
+        <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.6対応版）をご覧ください。</p>
       </main>
     </div>
 
     <section class="ext-panel" id="extPanel" aria-label="拡張機能">
+      <div class="ext-head">
       <h2>拡張機能</h2>
+      <button type="button" class="ext-btn ext-collapse-btn" id="extCollapseBtn" aria-expanded="true" aria-controls="extPanel">閉じる</button>
+    </div>
 
       <div class="ext-sec">
         <h3>音源フォルダ</h3>
@@ -2250,16 +2317,6 @@
 
       <div class="ext-sec">
         <h3>駅設定プリセット</h3>
-        <div id="pcEnvBlock">
-          <h4 class="pc-env-head">駅環境</h4>
-          <div class="ext-row" id="extEnvRow">
-            <button type="button" class="ext-btn" data-env="ground">地上駅</button>
-            <button type="button" class="ext-btn" data-env="underground">地下駅</button>
-            <button type="button" class="ext-btn" data-env="elevated">高架駅</button>
-            <button type="button" class="ext-btn" data-env="indoor">屋内（地下街・コンコース）</button>
-          </div>
-          <p class="ext-note">駅環境は、響きと音質（残響・反響・定位・音質劣化）だけを切り替えます。曲・放送・音量などは変わりません。</p>
-        </div>
         <div class="ext-row">
           <input type="text" class="ext-input" id="extPresetName" placeholder="プリセット名（例：上野 2番線）" style="flex:1 1 160px" />
           <input type="text" class="ext-input" id="extPresetStation" placeholder="駅名メモ" style="flex:1 1 100px" />
@@ -3079,7 +3136,12 @@
            他の方式・1コーラスのみより優先される */
         var shinkansenOverlay = false; /* 1回目のOFFで放送を被せ、メロディが流れ続けている状態 */
         var promoLock = false; /* 乗降案内型（押し込みタイプ）：押し込まれている間はメロディを繰り返し鳴らし続ける状態 */
-        var DUCK_LEVEL = 0.35; /* 重なり中のメロディ音量（元の約35%） */
+        var DUCK_LEVEL_KEY = "suitutisimiyureta.duckLevel";
+        var duckLevelPct = 35; /* 重なり中のメロディ音量（%。初期35%＝従来値） */
+        try {
+          var savedDuckLevel = parseFloat(window.localStorage.getItem(DUCK_LEVEL_KEY));
+          if (isFinite(savedDuckLevel) && savedDuckLevel >= 0 && savedDuckLevel <= 100) duckLevelPct = savedDuckLevel;
+        } catch (e) {}
         var duckTarget = 1;    /* 現在目指している減衰率（1=減衰なし） */
         var duckApplied = 1;   /* Web Audio側に最後に適用した減衰率 */
         var duckFactorNow = 1; /* Web Audioが使えない環境向けの現在減衰率 */
@@ -3093,32 +3155,47 @@
         var GAP_KEY = "suitutisimiyureta.gapSec";
         var gapSec = 0.5;
         try {
+          /* 旧保存値（0/0.5/1/1.5/2/3）もミリ秒単位の新保存値も同じ秒数形式で読める */
           var savedGap = parseFloat(window.localStorage.getItem(GAP_KEY));
-          if (GAP_STEPS.indexOf(savedGap) >= 0) gapSec = savedGap;
+          if (isFinite(savedGap) && savedGap >= 0 && savedGap <= 3) gapSec = Math.round(savedGap * 100) / 100;
         } catch (e) {}
         var gapMinus = document.getElementById("gapMinus");
         var gapPlus = document.getElementById("gapPlus");
         var gapVal = document.getElementById("gapVal");
-        function fmtGap(sec) { return (sec % 1 === 0 ? String(sec) : sec.toFixed(1)) + "秒"; }
+        var gapMsEl = document.getElementById("gapMs");
+        function fmtGap(sec) { return String(Math.round(sec * 100) / 100) + "秒"; }
         function refreshGapUI() {
           if (gapVal) gapVal.textContent = fmtGap(gapSec);
-          var idx = GAP_STEPS.indexOf(gapSec);
-          if (gapMinus) gapMinus.disabled = idx <= 0;
-          if (gapPlus) gapPlus.disabled = idx >= GAP_STEPS.length - 1;
+          if (gapMsEl && document.activeElement !== gapMsEl) gapMsEl.value = String(Math.round(gapSec * 1000));
+          if (gapMinus) gapMinus.disabled = gapSec <= 0;
+          if (gapPlus) gapPlus.disabled = gapSec >= 3;
         }
         function setGapSec(sec) {
-          gapSec = sec;
-          try { window.localStorage.setItem(GAP_KEY, String(sec)); } catch (e) {}
+          /* 0〜3秒・10ms刻みに丸める */
+          gapSec = Math.max(0, Math.min(3, Math.round(sec * 100) / 100));
+          try { window.localStorage.setItem(GAP_KEY, String(gapSec)); } catch (e) {}
           refreshGapUI();
         }
+        /* ステッパーは従来の目盛り（0/0.5/1/1.5/2/3）へ跳ぶ。間の値からは隣の目盛りへ */
         if (gapMinus) gapMinus.addEventListener("click", function () {
-          var idx = GAP_STEPS.indexOf(gapSec);
-          if (idx > 0) setGapSec(GAP_STEPS[idx - 1]);
+          for (var i = GAP_STEPS.length - 1; i >= 0; i--) {
+            if (GAP_STEPS[i] < gapSec - 1e-9) { setGapSec(GAP_STEPS[i]); return; }
+          }
         });
         if (gapPlus) gapPlus.addEventListener("click", function () {
-          var idx = GAP_STEPS.indexOf(gapSec);
-          if (idx < GAP_STEPS.length - 1) setGapSec(GAP_STEPS[idx + 1]);
+          for (var i = 0; i < GAP_STEPS.length; i++) {
+            if (GAP_STEPS[i] > gapSec + 1e-9) { setGapSec(GAP_STEPS[i]); return; }
+          }
         });
+        if (gapMsEl) {
+          gapMsEl.addEventListener("input", function () {
+            var ms = parseFloat(gapMsEl.value);
+            if (isFinite(ms)) setGapSec(ms / 1000);
+          });
+          gapMsEl.addEventListener("change", function () {
+            gapMsEl.value = String(Math.round(gapSec * 1000));
+          });
+        }
         refreshGapUI();
 
         /* ---------- 速度・ピッチ（独立調整） ----------
@@ -3462,7 +3539,12 @@
            設定はブラウザに保存する（速度・ピッチと同じ流儀） */
         var DEGRADE_KEY = "suitutisimiyureta.degrade";
         var DEGRADE_PRESET_KEY = "suitutisimiyureta.degradePreset";
+        var DEGRADE_CUSTOM_KEY = "suitutisimiyureta.degradeCustom";
         var degradePct = 0;
+        /* カスタム詳細（個別つまみ）のプロファイル。null=プリセット／バー由来。
+           触った時点で現在の質感を複製して個別値を持ち、劣化%が0でもウェットが効く。
+           全項目が元の音の値に戻ったら null（完全バイパス）に戻す */
+        var degradeCustom = null;
         var degradePreset = null; /* "plain"|"am"|"garakei"|"net"|"extreme"|"shagai"|"shagaiGood"、null=カスタム */
         var DEGRADE_PRESETS = {
           plain:   { pct: 0 },
@@ -3491,6 +3573,14 @@
         } catch (e) {}
         if (degradePreset && degradePreset !== "plain") degradePct = DEGRADE_PRESETS[degradePreset].pct;
         if (!degradePreset && degradePct === 0) degradePreset = "plain";
+        /* カスタム詳細の復元（旧保存データにはキーが無く、そのまま従来動作） */
+        try {
+          var savedCustom = JSON.parse(window.localStorage.getItem(DEGRADE_CUSTOM_KEY) || "null");
+          if (savedCustom && typeof savedCustom === "object") {
+            degradeCustom = normalizeCustomProfile(savedCustom);
+            if (degradeCustom) degradePreset = null;
+          }
+        } catch (e) {}
         var degradeEl = document.getElementById("degrade");
         var degradeVal = document.getElementById("degradeVal");
         var degradeResetBtn = document.getElementById("degradeReset");
@@ -3512,13 +3602,64 @@
             makeup: 1 + 0.3 * t
           };
         }
-        /* 現在有効なプロファイルとバイパス要否を返す */
+        /* 元の音（完全バイパス相当）のプロファイル */
+        function neutralProfile() {
+          return { lp: 19000, hp: 0, bits: 16, hold: 1, drive: 0, noise: 0, wobble: 0, makeup: 1,
+                   peakFreq: 1500, peakGain: 0, peakQ: 1.0,
+                   compThreshold: -18, compKnee: 12, compRatio: 1, compAttack: 0.005, compRelease: 0.18 };
+        }
+        function clampNum(v, lo, hi, fb) {
+          v = parseFloat(v);
+          return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fb;
+        }
+        /* 任意のプロファイル（プリセット／バー／保存値）を個別つまみの全項目を持つ形に整える。
+           holdHz 指定はホールド倍率へ換算する（44.1kHz基準の目安） */
+        function normalizeCustomProfile(p) {
+          if (!p || typeof p !== "object") return null;
+          var hold = p.holdHz ? Math.round(44100 / p.holdHz) : p.hold;
+          return {
+            lp: clampNum(p.lp, 500, 19000, 19000),
+            hp: clampNum(p.hp, 0, 1000, 0),
+            bits: clampNum(p.bits, 3, 16, 16),
+            hold: Math.round(clampNum(hold, 1, 32, 1)),
+            drive: clampNum(p.drive, 0, 1, 0),
+            noise: clampNum(p.noise, 0, 1, 0),
+            wobble: clampNum(p.wobble, 0, 1, 0),
+            makeup: clampNum(p.makeup, 0.5, 1.5, 1),
+            peakFreq: clampNum(p.peakFreq, 200, 8000, 1500),
+            peakGain: clampNum(p.peakGain, -12, 12, 0),
+            peakQ: clampNum(p.peakQ, 0.3, 8, 1.0),
+            compThreshold: clampNum(p.compThreshold, -60, 0, -18),
+            compKnee: clampNum(p.compKnee, 0, 40, 12),
+            compRatio: clampNum(p.compRatio, 1, 20, 1),
+            compAttack: clampNum(p.compAttack, 0.001, 0.1, 0.005),
+            compRelease: clampNum(p.compRelease, 0.05, 1, 0.18)
+          };
+        }
+        function isNeutralProfile(p) {
+          return p.lp >= 18999 && p.hp <= 0 && p.bits >= 16 && p.hold <= 1 &&
+            p.drive <= 0 && p.noise <= 0 && p.wobble <= 0 && Math.abs(p.makeup - 1) < 0.001 &&
+            Math.abs(p.peakGain) < 0.001 && p.compRatio <= 1;
+        }
+        /* 現在有効なプロファイルとバイパス要否を返す。
+           カスタム詳細があれば劣化%に関わらずそれが効く（全項目が元の音ならバイパス） */
         function currentProfile() {
+          if (degradeCustom) {
+            return isNeutralProfile(degradeCustom)
+              ? { profile: null, bypass: true }
+              : { profile: degradeCustom, bypass: false };
+          }
           if (degradePreset && degradePreset !== "plain" && DEGRADE_PRESETS[degradePreset]) {
             return { profile: DEGRADE_PRESETS[degradePreset], bypass: false };
           }
           if (degradePct <= 0) return { profile: null, bypass: true };
           return { profile: sliderProfile(degradePct / 100), bypass: false };
+        }
+        /* 個別つまみに表示すべき現在の質感（カスタム＞プリセット＞バー＞元の音） */
+        function effectiveProfileForKnobs() {
+          if (degradeCustom) return degradeCustom;
+          var r = currentProfile();
+          return r.profile ? normalizeCustomProfile(r.profile) : neutralProfile();
         }
 
         /* ホワイトノイズのループ素材（劣化チェーン内蔵ノイズ・通信ノイズ共用） */
@@ -3696,16 +3837,88 @@
           return { input: input, output: output, setProfile: setProfile };
         }
 
-        /* 劣化の見た目（スライダー位置・%表示・プリセットの選択状態）をそろえる */
+        /* ---- カスタム詳細つまみ ---- */
+        function logSliderToHz(v, lo, hi) { return lo * Math.pow(hi / lo, v / 1000); }
+        function hzToLogSlider(hz, lo, hi) {
+          return Math.round(1000 * Math.log(Math.max(lo, Math.min(hi, hz)) / lo) / Math.log(hi / lo));
+        }
+        function fmtHz(hz) {
+          return hz >= 10000 ? (Math.round(hz / 100) / 10) + "kHz"
+               : hz >= 1000 ? (Math.round(hz / 10) / 100) + "kHz"
+               : Math.round(hz) + "Hz";
+        }
+        /* つまみ定義: id / プロファイル項目 / 値の変換と表示 */
+        var DC_KNOBS = [
+          { id: "dcLp",         key: "lp",            toProfile: function (v) { return Math.round(logSliderToHz(v, 500, 19000)); },
+            toSlider: function (p) { return hzToLogSlider(p.lp, 500, 19000); },
+            fmt: function (p) { return fmtHz(p.lp); } },
+          { id: "dcHp",         key: "hp",            toProfile: function (v) { return v; },
+            toSlider: function (p) { return p.hp; },
+            fmt: function (p) { return p.hp <= 0 ? "0Hz（無効）" : fmtHz(p.hp); } },
+          { id: "dcBits",       key: "bits",          toProfile: function (v) { return v; },
+            toSlider: function (p) { return p.bits; },
+            fmt: function (p) { return p.bits + "bit"; } },
+          { id: "dcHold",       key: "hold",          toProfile: function (v) { return Math.round(v); },
+            toSlider: function (p) { return p.hold; },
+            fmt: function (p) { return p.hold + "倍"; } },
+          { id: "dcDrive",      key: "drive",         toProfile: function (v) { return v / 100; },
+            toSlider: function (p) { return Math.round(p.drive * 100); },
+            fmt: function (p) { return Math.round(p.drive * 100) + "%"; } },
+          { id: "dcNoise",      key: "noise",         toProfile: function (v) { return v / 100; },
+            toSlider: function (p) { return Math.round(p.noise * 100); },
+            fmt: function (p) { return Math.round(p.noise * 100) + "%"; } },
+          { id: "dcWobble",     key: "wobble",        toProfile: function (v) { return v / 100; },
+            toSlider: function (p) { return Math.round(p.wobble * 100); },
+            fmt: function (p) { return Math.round(p.wobble * 100) + "%"; } },
+          { id: "dcMakeup",     key: "makeup",        toProfile: function (v) { return v / 100; },
+            toSlider: function (p) { return Math.round(p.makeup * 100); },
+            fmt: function (p) { return "×" + p.makeup.toFixed(2); } },
+          { id: "dcPeakFreq",   key: "peakFreq",      toProfile: function (v) { return Math.round(logSliderToHz(v, 200, 8000)); },
+            toSlider: function (p) { return hzToLogSlider(p.peakFreq, 200, 8000); },
+            fmt: function (p) { return fmtHz(p.peakFreq); } },
+          { id: "dcPeakGain",   key: "peakGain",      toProfile: function (v) { return v; },
+            toSlider: function (p) { return p.peakGain; },
+            fmt: function (p) { return p.peakGain === 0 ? "0dB（無効）" : (p.peakGain > 0 ? "+" : "") + p.peakGain + "dB"; } },
+          { id: "dcCompThresh", key: "compThreshold", toProfile: function (v) { return v; },
+            toSlider: function (p) { return p.compThreshold; },
+            fmt: function (p) { return p.compThreshold + "dB"; } },
+          { id: "dcCompRatio",  key: "compRatio",     toProfile: function (v) { return v; },
+            toSlider: function (p) { return p.compRatio; },
+            fmt: function (p) { return p.compRatio <= 1 ? "1（無効）" : p.compRatio.toFixed(1) + " : 1"; } }
+        ];
+        DC_KNOBS.forEach(function (k) {
+          k.el = document.getElementById(k.id);
+          k.valEl = document.getElementById(k.id + "Val");
+        });
+        var degradeCustomStateEl = document.getElementById("degradeCustomState");
+        /* つまみ位置と数値表示を現在の質感に同期する */
+        function syncDegradeKnobs() {
+          var p = effectiveProfileForKnobs();
+          DC_KNOBS.forEach(function (k) {
+            if (k.el) k.el.value = String(k.toSlider(p));
+            if (k.valEl) k.valEl.textContent = k.fmt(p);
+          });
+          if (degradeCustomStateEl) {
+            degradeCustomStateEl.textContent = degradeCustom ? "（カスタム適用中）" : "";
+          }
+        }
+        function saveDegradeCustom() {
+          try {
+            if (degradeCustom) window.localStorage.setItem(DEGRADE_CUSTOM_KEY, JSON.stringify(degradeCustom));
+            else window.localStorage.removeItem(DEGRADE_CUSTOM_KEY);
+          } catch (e) {}
+        }
+        /* 劣化の見た目（スライダー位置・%表示・プリセットの選択状態・個別つまみ）をそろえる */
         function refreshDegradeUI() {
           if (degradeEl) degradeEl.value = String(degradePct);
           if (degradeVal) {
             degradeVal.textContent = degradePct + "%";
-            degradeVal.classList.toggle("is-zero", degradePct === 0);
+            degradeVal.classList.toggle("is-zero", degradePct === 0 && !degradeCustom);
           }
           presetBtns.forEach(function (b) {
             b.setAttribute("aria-pressed", b.getAttribute("data-preset") === degradePreset ? "true" : "false");
           });
+          syncDegradeKnobs();
         }
         /* 現在の劣化設定を音声側へ反映する（グラフ未生成なら見た目だけ） */
         function applyDegrade() {
@@ -3721,6 +3934,9 @@
           degradePct = Math.max(0, Math.min(100, Math.round(pct)));
           degradePreset = presetKey || null;
           if (!degradePreset && degradePct === 0) degradePreset = "plain";
+          /* プリセット／バー操作は個別調整をリセットする（つまみは新しい質感に同期） */
+          degradeCustom = null;
+          saveDegradeCustom();
           try {
             window.localStorage.setItem(DEGRADE_KEY, String(degradePct));
             window.localStorage.setItem(DEGRADE_PRESET_KEY, degradePreset || "");
@@ -3728,6 +3944,47 @@
           refreshDegradeUI();
           applyDegrade();
         }
+        /* カスタム詳細プロファイルを適用する（null で解除）。駅設定プリセット／QR共有／
+           つまみ操作の共通経路。全項目が元の音なら完全バイパスに戻す */
+        function setDegradeCustom(profile) {
+          var p = profile ? normalizeCustomProfile(profile) : null;
+          if (p && isNeutralProfile(p)) {
+            /* 全項目が元の音＝完全バイパス。バーも0%・プリセット「普通」に戻す */
+            p = null;
+            degradePct = 0;
+            try { window.localStorage.setItem(DEGRADE_KEY, "0"); } catch (e) {}
+          }
+          degradeCustom = p;
+          if (degradeCustom) {
+            degradePreset = null;
+            try { window.localStorage.setItem(DEGRADE_PRESET_KEY, ""); } catch (e) {}
+          } else if (degradePct === 0) {
+            degradePreset = "plain";
+            try { window.localStorage.setItem(DEGRADE_PRESET_KEY, "plain"); } catch (e) {}
+          }
+          saveDegradeCustom();
+          refreshDegradeUI();
+          applyDegrade();
+        }
+        DC_KNOBS.forEach(function (k) {
+          if (!k.el) return;
+          k.el.addEventListener("input", function () {
+            ensureAudioGraph();
+            /* 現在の質感を土台に、このつまみの項目だけを差し替える */
+            var base = normalizeCustomProfile(effectiveProfileForKnobs());
+            base[k.key] = k.toProfile(parseFloat(k.el.value));
+            setDegradeCustom(base);
+          });
+        });
+        /* 駅設定プリセット・QR共有モジュール向け公開フック */
+        window.__simDegradeCustom = {
+          get: function () { return degradeCustom ? JSON.parse(JSON.stringify(degradeCustom)) : null; },
+          set: function (profile) { ensureAudioGraph(); setDegradeCustom(profile); },
+          current: function () {
+            var r = currentProfile();
+            return { pct: degradePct, preset: degradePreset, custom: degradeCustom, bypass: r.bypass, profile: r.profile };
+          }
+        };
         if (degradeEl) degradeEl.addEventListener("input", function () {
           ensureAudioGraph();
           var v = parseInt(degradeEl.value, 10);
@@ -3779,6 +4036,25 @@
           if (isFinite(savedRev) && savedRev >= -500 && savedRev <= 500) reverbPct = Math.round(savedRev * 100) / 100;
           var savedEcho = parseFloat(window.localStorage.getItem(ECHO_KEY));
           if (isFinite(savedEcho) && savedEcho >= -200 && savedEcho <= 200) echoPct = Math.round(savedEcho * 100) / 100;
+        } catch (e) {}
+        /* 残響時間・部屋サイズ感・自動パン（初期値は従来の響き／OFFと同等） */
+        var REVERB_DUR_KEY = "suitutisimiyureta.reverbDur";
+        var REVERB_SIZE_KEY = "suitutisimiyureta.reverbSize";
+        var AUTOPAN_KEY = "suitutisimiyureta.autoPan";
+        var reverbDur = 1.8;   /* 残響時間（秒）。従来のインパルス長 */
+        var reverbSize = 50;   /* 部屋サイズ感（%）。50で従来の減衰カーブ */
+        var autoPanOn = false, autoPanRate = 0.25, autoPanWidth = 50;
+        try {
+          var savedDur = parseFloat(window.localStorage.getItem(REVERB_DUR_KEY));
+          if (isFinite(savedDur) && savedDur >= 0.3 && savedDur <= 6) reverbDur = savedDur;
+          var savedSize = parseFloat(window.localStorage.getItem(REVERB_SIZE_KEY));
+          if (isFinite(savedSize) && savedSize >= 0 && savedSize <= 100) reverbSize = savedSize;
+          var savedAp = JSON.parse(window.localStorage.getItem(AUTOPAN_KEY) || "null");
+          if (savedAp && typeof savedAp === "object") {
+            autoPanOn = !!savedAp.on;
+            if (isFinite(savedAp.rate)) autoPanRate = Math.max(0.05, Math.min(2, savedAp.rate));
+            if (isFinite(savedAp.width)) autoPanWidth = Math.max(0, Math.min(100, savedAp.width));
+          }
         } catch (e) {}
         var panEl = document.getElementById("pan");
         var panValEl = document.getElementById("panVal");
@@ -3837,14 +4113,44 @@
           var conv = ctx.createConvolver();
           conv.buffer = makeImpulse(ctx, 1.8, 2.6);
           var revWet = ctx.createGain(); revWet.gain.value = 0;
-          revIn.connect(conv); conv.connect(revWet); revWet.connect(output);
+          /* 部屋サイズ感のプリディレイ（初期50%では0＝従来通り） */
+          var revPre = ctx.createDelay(0.2); revPre.delayTime.value = 0;
+          revIn.connect(revPre); revPre.connect(conv); conv.connect(revWet); revWet.connect(output);
+          /* 自動パン：LFOを定位パラメータに加算する（手動パンが中心。OFF時は深さ0） */
+          var panOsc = ctx.createOscillator(); panOsc.type = "sine"; panOsc.frequency.value = 0.25;
+          var panDepth = ctx.createGain(); panDepth.gain.value = 0;
+          if (panner) { panOsc.connect(panDepth); panDepth.connect(panner.pan); }
+          panOsc.start();
+          var spState = { pan: 0, revWet: 0, echoWet: 0, impulseDur: 1.8, impulseDecay: 2.6,
+                          predelay: 0, autoPanOn: false, autoPanRate: 0.25, autoPanWidth: 50 };
+          var impulseTimer = null;
           function setPan(v) {
+            spState.pan = v;
             if (panner) panner.pan.setTargetAtTime(Math.max(-1, Math.min(1, v / 100)), ctx.currentTime, 0.03);
+          }
+          function setAutoPan(on, rate, width) {
+            spState.autoPanOn = !!on; spState.autoPanRate = rate; spState.autoPanWidth = width;
+            panOsc.frequency.setTargetAtTime(Math.max(0.05, Math.min(2, rate)), ctx.currentTime, 0.05);
+            panDepth.gain.setTargetAtTime(on ? Math.max(0, Math.min(1, width / 100)) : 0, ctx.currentTime, 0.08);
+          }
+          /* 残響時間（インパルス長）と部屋サイズ感（減衰カーブ＋プリディレイ）。
+             サイズ50%・1.8秒で従来と同一。生成は少し待ってからまとめて行う */
+          function setReverbShape(dur, size) {
+            var decay = 3.4 - (size / 100) * 1.6;
+            var pre = Math.max(0, (size - 50) / 50) * 0.06;
+            spState.impulseDur = dur; spState.impulseDecay = decay; spState.predelay = pre;
+            revPre.delayTime.setTargetAtTime(pre, ctx.currentTime, 0.03);
+            if (impulseTimer) clearTimeout(impulseTimer);
+            impulseTimer = setTimeout(function () {
+              impulseTimer = null;
+              try { conv.buffer = makeImpulse(ctx, dur, decay); } catch (e) {}
+            }, 120);
           }
           function setEcho(pct) {
             var v = Math.max(-200, Math.min(200, pct));
             /* ウェットゲインは符号つき線形（値/100 × 0.55）：＋200で 1.1、
                −200で逆相最大（−1.1）。0では完全に0になりドライだけが通る */
+            spState.echoWet = (v / 100) * 0.55;
             echoWet.gain.setTargetAtTime((v / 100) * 0.55, ctx.currentTime, 0.03);
             /* フィードバック：＋100までは従来通り 0.2→0.55、＋100〜＋200で
                0.55→0.85 まで追加で強める。マイナス側は絶対値で効かせるが、
@@ -3862,9 +4168,12 @@
                ＋500で 3.5（従来の＋100＝0.7 の5倍相当）、−500で逆相最大（−3.5）。
                0では完全に0になりドライだけが通る。インパルス応答は有限長なので
                発散はせず、合算ピークは最終段のリミッターが抑える */
+            spState.revWet = (v / 100) * 0.7;
             revWet.gain.setTargetAtTime((v / 100) * 0.7, ctx.currentTime, 0.03);
           }
-          return { input: input, output: output, setPan: setPan, setEcho: setEcho, setReverb: setReverb };
+          return { input: input, output: output, setPan: setPan, setEcho: setEcho, setReverb: setReverb,
+                   setReverbShape: setReverbShape, setAutoPan: setAutoPan,
+                   getState: function () { return JSON.parse(JSON.stringify(spState)); } };
         }
 
         /* 空間系の見た目（スライダー位置・値表示）をそろえる */
@@ -3907,12 +4216,17 @@
           spatialChain.setPan(panVal);
           spatialChain.setReverb(reverbPct);
           spatialChain.setEcho(echoPct);
+          if (spatialChain.setReverbShape) spatialChain.setReverbShape(reverbDur, reverbSize);
+          if (spatialChain.setAutoPan) spatialChain.setAutoPan(autoPanOn, autoPanRate, autoPanWidth);
         }
         function saveSpatial() {
           try {
             window.localStorage.setItem(PAN_KEY, String(panVal));
             window.localStorage.setItem(REVERB_KEY, String(reverbPct));
             window.localStorage.setItem(ECHO_KEY, String(echoPct));
+            window.localStorage.setItem(REVERB_DUR_KEY, String(reverbDur));
+            window.localStorage.setItem(REVERB_SIZE_KEY, String(reverbSize));
+            window.localStorage.setItem(AUTOPAN_KEY, JSON.stringify({ on: autoPanOn, rate: autoPanRate, width: autoPanWidth }));
           } catch (e) {}
         }
         if (panEl) panEl.addEventListener("input", function () {
@@ -4041,6 +4355,124 @@
         bindSpatialHold(echoPlusBtn, function () { ensureAudioGraph(); setEcho(echoPct + 0.01); });
         refreshSpatialUI();
         applySpatial();
+
+        /* ---------- 音の詳細設定（ダッキング量・操作音音量・残響・自動パン） ---------- */
+        var duckLevelEl = document.getElementById("duckLevel");
+        var duckLevelValEl = document.getElementById("duckLevelVal");
+        var opVolDetailEl = document.getElementById("opVolDetail");
+        var opVolDetailValEl = document.getElementById("opVolDetailVal");
+        var reverbDurEl = document.getElementById("reverbDur");
+        var reverbDurValEl = document.getElementById("reverbDurVal");
+        var reverbSizeEl = document.getElementById("reverbSize");
+        var reverbSizeValEl = document.getElementById("reverbSizeVal");
+        var autoPanToggleEl = document.getElementById("autoPanToggle");
+        var autoPanStateEl = document.getElementById("autoPanState");
+        var autoPanRateEl = document.getElementById("autoPanRate");
+        var autoPanRateValEl = document.getElementById("autoPanRateVal");
+        var autoPanWidthEl = document.getElementById("autoPanWidth");
+        var autoPanWidthValEl = document.getElementById("autoPanWidthVal");
+        /* 操作音音量の初期値は既存設定（拡張パネルと共通）から読む */
+        var opVolDetail = 50;
+        try {
+          var savedOp = JSON.parse(window.localStorage.getItem("suitutisimiyureta.ext.opsound.v1") || "null");
+          if (savedOp && isFinite(savedOp.vol)) opVolDetail = Math.max(0, Math.min(100, savedOp.vol));
+        } catch (e) {}
+        function refreshFxDetailUI() {
+          if (duckLevelEl) duckLevelEl.value = String(duckLevelPct);
+          if (duckLevelValEl) duckLevelValEl.textContent = duckLevelPct + "%";
+          if (opVolDetailEl) opVolDetailEl.value = String(opVolDetail);
+          if (opVolDetailValEl) opVolDetailValEl.textContent = opVolDetail + "%";
+          if (reverbDurEl) reverbDurEl.value = String(reverbDur);
+          if (reverbDurValEl) reverbDurValEl.textContent = reverbDur.toFixed(1) + "秒";
+          if (reverbSizeEl) reverbSizeEl.value = String(reverbSize);
+          if (reverbSizeValEl) reverbSizeValEl.textContent = reverbSize + "%";
+          if (autoPanToggleEl) {
+            autoPanToggleEl.setAttribute("aria-pressed", autoPanOn ? "true" : "false");
+            autoPanToggleEl.textContent = autoPanOn ? "自動パン：ON" : "自動パン：OFF";
+          }
+          if (autoPanStateEl) autoPanStateEl.textContent = autoPanOn ? "揺れ中" : "";
+          if (autoPanRateEl) autoPanRateEl.value = String(autoPanRate);
+          if (autoPanRateValEl) autoPanRateValEl.textContent = autoPanRate.toFixed(2) + "Hz";
+          if (autoPanWidthEl) autoPanWidthEl.value = String(autoPanWidth);
+          if (autoPanWidthValEl) autoPanWidthValEl.textContent = autoPanWidth + "%";
+        }
+        function setDuckLevel(pct) {
+          duckLevelPct = Math.max(0, Math.min(100, Math.round(pct)));
+          try { window.localStorage.setItem(DUCK_LEVEL_KEY, String(duckLevelPct)); } catch (e) {}
+          refreshFxDetailUI();
+          refreshDucking(); /* 重なり中でも即座に新しい量へ移る */
+        }
+        function setOpVolDetail(v) {
+          opVolDetail = Math.max(0, Math.min(100, Math.round(v)));
+          if (window.__simOpVol) window.__simOpVol.set(opVolDetail);
+          else {
+            try {
+              var cfg = JSON.parse(window.localStorage.getItem("suitutisimiyureta.ext.opsound.v1") || "null") || { on: true, variant: true };
+              cfg.vol = opVolDetail;
+              window.localStorage.setItem("suitutisimiyureta.ext.opsound.v1", JSON.stringify(cfg));
+            } catch (e) {}
+          }
+          refreshFxDetailUI();
+        }
+        /* 拡張パネル側の操作音音量変更をこちらへ同期するための受け口 */
+        window.__simOpVolUI = { sync: function (v) {
+          if (isFinite(v)) { opVolDetail = Math.max(0, Math.min(100, Math.round(v))); refreshFxDetailUI(); }
+        } };
+        if (duckLevelEl) duckLevelEl.addEventListener("input", function () {
+          var v = parseFloat(duckLevelEl.value); if (isFinite(v)) setDuckLevel(v);
+        });
+        if (opVolDetailEl) opVolDetailEl.addEventListener("input", function () {
+          var v = parseFloat(opVolDetailEl.value); if (isFinite(v)) setOpVolDetail(v);
+        });
+        if (reverbDurEl) reverbDurEl.addEventListener("input", function () {
+          ensureAudioGraph();
+          var v = parseFloat(reverbDurEl.value);
+          if (isFinite(v)) { reverbDur = Math.max(0.3, Math.min(6, Math.round(v * 10) / 10)); saveSpatial(); refreshFxDetailUI(); applySpatial(); }
+        });
+        if (reverbSizeEl) reverbSizeEl.addEventListener("input", function () {
+          ensureAudioGraph();
+          var v = parseFloat(reverbSizeEl.value);
+          if (isFinite(v)) { reverbSize = Math.max(0, Math.min(100, Math.round(v))); saveSpatial(); refreshFxDetailUI(); applySpatial(); }
+        });
+        if (autoPanToggleEl) autoPanToggleEl.addEventListener("click", function () {
+          ensureAudioGraph();
+          autoPanOn = !autoPanOn; saveSpatial(); refreshFxDetailUI(); applySpatial();
+        });
+        if (autoPanRateEl) autoPanRateEl.addEventListener("input", function () {
+          ensureAudioGraph();
+          var v = parseFloat(autoPanRateEl.value);
+          if (isFinite(v)) { autoPanRate = Math.max(0.05, Math.min(2, Math.round(v * 100) / 100)); saveSpatial(); refreshFxDetailUI(); applySpatial(); }
+        });
+        if (autoPanWidthEl) autoPanWidthEl.addEventListener("input", function () {
+          ensureAudioGraph();
+          var v = parseFloat(autoPanWidthEl.value);
+          if (isFinite(v)) { autoPanWidth = Math.max(0, Math.min(100, Math.round(v))); saveSpatial(); refreshFxDetailUI(); applySpatial(); }
+        });
+        refreshFxDetailUI();
+        /* 駅設定プリセット・QR共有モジュール向け公開フック */
+        window.__simFxDetail = {
+          get: function () {
+            return { duckLevel: duckLevelPct, opVol: opVolDetail, gapMs: Math.round(gapSec * 1000),
+                     reverbDur: reverbDur, reverbSize: reverbSize,
+                     autoPanOn: autoPanOn, autoPanRate: autoPanRate, autoPanWidth: autoPanWidth };
+          },
+          set: function (d) {
+            if (!d || typeof d !== "object") return;
+            ensureAudioGraph();
+            if (isFinite(d.duckLevel)) setDuckLevel(d.duckLevel);
+            if (isFinite(d.opVol)) setOpVolDetail(d.opVol);
+            if (isFinite(d.gapMs)) setGapSec(d.gapMs / 1000);
+            if (isFinite(d.reverbDur)) reverbDur = Math.max(0.3, Math.min(6, d.reverbDur));
+            if (isFinite(d.reverbSize)) reverbSize = Math.max(0, Math.min(100, d.reverbSize));
+            if (typeof d.autoPanOn === "boolean") autoPanOn = d.autoPanOn;
+            if (isFinite(d.autoPanRate)) autoPanRate = Math.max(0.05, Math.min(2, d.autoPanRate));
+            if (isFinite(d.autoPanWidth)) autoPanWidth = Math.max(0, Math.min(100, d.autoPanWidth));
+            saveSpatial(); refreshFxDetailUI(); applySpatial();
+          },
+          setGapMs: function (ms) { if (isFinite(ms)) setGapSec(ms / 1000); },
+          spatialState: function () { return spatialChain && spatialChain.getState ? spatialChain.getState() : null; },
+          duckState: function () { return { enabled: duckEnabled, levelPct: duckLevelPct, target: duckTarget, applied: duckApplied }; }
+        };
 
         /* ---------- 通信環境シミュレーション ----------
            ONの間は現在の劣化設定に加えて、常時うっすらノイズとランダムな音切れで
@@ -4297,7 +4729,7 @@
            時定数0.09秒の setTargetAtTime で約0.25秒かけてなめらかに移す */
         function refreshDucking() {
           var overlap = playing && announcing && !toji.paused;
-          var target = (duckEnabled && overlap) ? DUCK_LEVEL : 1;
+          var target = (duckEnabled && overlap) ? duckLevelPct / 100 : 1;
           /* マイク放送中はメロディも約30%まで下げる（放送側は tojiGain で別途下げる） */
           if (micDuckOn && target > 0.3) target = 0.3;
           if (tojiGain && actx) {
@@ -7061,6 +7493,8 @@
       return isFinite(v) ? v : 0.5;
     }
     function setGap(target) {
+      /* ミリ秒単位の値もそのまま再現する（旧形式の目盛り値も可） */
+      if (window.__simFxDetail && isFinite(target)) { window.__simFxDetail.setGapMs(target * 1000); return; }
       var best = GAP_STEPS[0], bd = 1e9;
       GAP_STEPS.forEach(function (s) { var d = Math.abs(s - target); if (d < bd) { bd = d; best = s; } });
       var guard = 0;
@@ -7102,6 +7536,8 @@
         comm: toggleState("commToggle"),
         degrade: degEl ? parseFloat(degEl.value) : 0,
         degradePreset: currentDegradePreset(),
+        degradeCustom: (window.__simDegradeCustom ? window.__simDegradeCustom.get() : null),
+        fxDetail: (window.__simFxDetail ? window.__simFxDetail.get() : null),
         reverb: numVal("reverbNum", "reverb", 0),
         echo: numVal("echoNum", "echo", 0),
         pan: panEl ? (isFinite(parseFloat(panEl.value)) ? parseFloat(panEl.value) : 0) : 0,
@@ -7134,6 +7570,15 @@
         degEl.value = String(s.degrade); fireInput(degEl);
       }
       /* v2 追加項目：キーが存在し値が有効な場合にだけ適用する（v1 プリセットでは現在の設定を維持） */
+      /* カスタム詳細（個別つまみ）：プリセット／バー適用の後に上書きする。
+         キーが無い旧形式では従来通り（プリセット／バー由来の質感のまま） */
+      if ("degradeCustom" in s && s.degradeCustom && window.__simDegradeCustom) {
+        window.__simDegradeCustom.set(s.degradeCustom);
+      }
+      /* 音の詳細設定：キーが無い旧形式では現在の設定を維持する */
+      if ("fxDetail" in s && s.fxDetail && window.__simFxDetail) {
+        window.__simFxDetail.set(s.fxDetail);
+      }
       if ("reverb" in s && isFinite(s.reverb)) {
         var rvNum = $("reverbNum");
         if (rvNum) { rvNum.value = String(Math.max(-500, Math.min(500, Number(s.reverb)))); fireInput(rvNum); }
@@ -7622,7 +8067,19 @@
       if (opVarToggle) { opVarToggle.setAttribute("aria-pressed", opCfg.variant ? "true" : "false"); opVarToggle.textContent = opCfg.variant ? "操作音バリエーション：ON" : "操作音バリエーション：OFF"; }
       if (opVol) opVol.value = String(opCfg.vol);
       if (opVolVal) opVolVal.textContent = opCfg.vol + "%";
+      /* 音の詳細設定側の操作音音量スライダーへ同期する */
+      if (window.__simOpVolUI) window.__simOpVolUI.sync(opCfg.vol);
     }
+    /* 音の詳細設定・プリセット・QR共有向け公開フック（操作音は全経路共通の opCfg） */
+    window.__simOpVol = {
+      get: function () { return opCfg.vol; },
+      set: function (v) {
+        if (!isFinite(v)) return;
+        opCfg.vol = Math.max(0, Math.min(100, Math.round(v)));
+        lsSet("suitutisimiyureta.ext.opsound.v1", opCfg);
+        applyOpUI();
+      }
+    };
     if (opToggle) opToggle.addEventListener("click", function () {
       opCfg.on = !opCfg.on;
       lsSet("suitutisimiyureta.ext.opsound.v1", opCfg);
@@ -12857,7 +13314,18 @@ var V15QR = (function () {
   sec.className = "ext-sec";
   sec.id = "v15Sec";
   sec.innerHTML =
-    '<h3>新機能（Ver 1.5）</h3>' +
+    '<h3>新機能（Ver 1.6）</h3>' +
+    '<details id="v16Details" open><summary>Ver 1.6 の変更点</summary>' +
+    '<ul class="v15-steps">' +
+    '<li>音質劣化カスタム詳細：ローパス／ハイパス／ビット数／サンプルホールド／歪み／ノイズ／揺れ／レベル補正／ピーキング／コンプレッサーを個別に調整できます（劣化プリセットの下の折りたたみ内）。プリセットを選ぶとつまみが同期し、つまみを動かすとカスタム状態になります</li>' +
+    '<li>音の詳細設定：ダッキング量（放送中のメロディ音量％）、操作音の音量、リバーブ残響時間・部屋サイズ感、自動パン（速度・幅）を追加しました</li>' +
+    '<li>1コーラス後の放送までの空白をミリ秒単位（0〜3000ms）で設定できるようになりました</li>' +
+    '<li>駅環境プリセットをエフェクトパネル内（劣化プリセット直下）へ移し、かんたん表示でも操作できるようにしました</li>' +
+    '<li>拡張機能パネル全体を見出し行の「閉じる／開く」で畳めるようになりました（状態は保存され、エフェクトと駅環境は閉じても見えたままです）</li>' +
+    '<li>設定プリセット保存とQR共有に新しい値も含まれるようになりました（旧形式も読み込めます）</li>' +
+    '</ul>' +
+    '<p class="ext-note">取扱説明書PDFも Ver 1.6 対応版に更新しています（Ver 1.5／1.5.1 の内容もまとめて反映）。以下は Ver 1.5 で追加された機能です。</p>' +
+    '</details>' +
     '<div class="ext-row">' +
     '<button type="button" class="ext-btn" id="v15SimpleBtn" aria-pressed="false">かんたん表示：OFF</button>' +
     '<button type="button" class="ext-btn" id="v15LoudBtn" aria-pressed="false">音量差補正：OFF</button>' +
@@ -13211,7 +13679,16 @@ var V15QR = (function () {
       v: 15,
       p: [s.vol, s.speed, s.pitch, s.gap, s.playMode, s.chorus ? 1 : 0, s.duck ? 1 : 0,
           s.comm ? 1 : 0, s.degrade, s.degradePreset, s.reverb, s.echo, s.pan,
-          s.swType, s.boxMaker, s.btnMaker, s.melody, s.toji],
+          s.swType, s.boxMaker, s.btnMaker, s.melody, s.toji,
+          /* p[18]: カスタム詳細（個別つまみ）。末尾追加なので旧形式データもそのまま読める */
+          s.degradeCustom ? [s.degradeCustom.lp, s.degradeCustom.hp, s.degradeCustom.bits,
+            s.degradeCustom.hold, s.degradeCustom.drive, s.degradeCustom.noise,
+            s.degradeCustom.wobble, s.degradeCustom.makeup, s.degradeCustom.peakFreq,
+            s.degradeCustom.peakGain, s.degradeCustom.compThreshold, s.degradeCustom.compRatio] : null,
+          /* p[19]: 音の詳細設定。末尾追加なので旧形式データもそのまま読める */
+          s.fxDetail ? [s.fxDetail.duckLevel, s.fxDetail.opVol, s.fxDetail.gapMs,
+            s.fxDetail.reverbDur, s.fxDetail.reverbSize, s.fxDetail.autoPanOn ? 1 : 0,
+            s.fxDetail.autoPanRate, s.fxDetail.autoPanWidth] : null],
       pc: pc ? [pc.size, pc.order, pc.showEnv === false ? 0 : 1, pc.showV15 === false ? 0 : 1] : null,
       loud: cfg.loud ? 1 : 0,
       simple: cfg.simple ? 1 : 0
@@ -13226,6 +13703,18 @@ var V15QR = (function () {
       reverb: p[10], echo: p[11], pan: p[12], swType: p[13], boxMaker: p[14],
       btnMaker: p[15], melody: p[16], toji: p[17]
     };
+    /* p[18] があればカスタム詳細を復元する（旧形式のQR／コードには無い） */
+    if (Array.isArray(p[18]) && p[18].length >= 12) {
+      s.degradeCustom = { lp: p[18][0], hp: p[18][1], bits: p[18][2], hold: p[18][3],
+        drive: p[18][4], noise: p[18][5], wobble: p[18][6], makeup: p[18][7],
+        peakFreq: p[18][8], peakGain: p[18][9], compThreshold: p[18][10], compRatio: p[18][11] };
+    }
+    /* p[19] があれば音の詳細設定を復元する（旧形式のQR／コードには無い） */
+    if (Array.isArray(p[19]) && p[19].length >= 8) {
+      s.fxDetail = { duckLevel: p[19][0], opVol: p[19][1], gapMs: p[19][2],
+        reverbDur: p[19][3], reverbSize: p[19][4], autoPanOn: !!p[19][5],
+        autoPanRate: p[19][6], autoPanWidth: p[19][7] };
+    }
     if (window.__simPresetState) window.__simPresetState.apply(s);
     if (Array.isArray(o.pc)) {
       try {
@@ -13589,6 +14078,33 @@ var V15QR = (function () {
   window.__simV15Handoff = { receive: checkHandoff, send: handoffSend, register: registerHandoffTrack };
 })();
 
+    </script>
+
+    <script>
+    /* 拡張パネル全体の開閉：見出し行のボタンで全セクションを畳む。
+       表示はクラス切替のみで各セクションの hidden 等には触れないため、
+       パネル表示管理（表示/非表示・並べ替え）や かんたん表示 と競合しない。
+       エフェクト系（音の設定・再生と音質・駅環境）は拡張パネル外なので閉じない。
+       状態は localStorage に保存し、未保存（新規）は従来どおり開いた状態。 */
+    (function () {
+      var panel = document.getElementById("extPanel");
+      var btn = document.getElementById("extCollapseBtn");
+      if (!panel || !btn) return;
+      var KEY = "suitutisimiyureta.ext.collapsed";
+      function apply(collapsed) {
+        panel.classList.toggle("ext-collapsed", collapsed);
+        btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        btn.textContent = collapsed ? "開く" : "閉じる";
+      }
+      var collapsed = false;
+      try { collapsed = window.localStorage.getItem(KEY) === "1"; } catch (e) {}
+      apply(collapsed);
+      btn.addEventListener("click", function () {
+        collapsed = !collapsed;
+        apply(collapsed);
+        try { window.localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+      });
+    })();
     </script>
   </body>
 </html>
