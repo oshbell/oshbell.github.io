@@ -495,6 +495,126 @@
       .krakka-btn.is-on { transform: translateY(5px); filter: brightness(.8); color: #fff; box-shadow: 0 1px 0 #000, 0 2px 5px rgba(0,0,0,.55), inset 0 4px 10px rgba(0,0,0,.85); }
       .krakka-btn:focus-visible { outline: 3px solid #ffd94d; outline-offset: 3px; }
 
+      /* 【5】京葉型（BS230B）：京葉線地下区間の小型・屋内用。
+         白〜アイボリーの小箱、上部に銘板、段付き枠の窪みの中に
+         黒ON（上）・赤OFF（下）の角ボタン縦並び、下部にケーブルグランド。
+         従来型より小ぶりに収める */
+      .swv-keiyo { display: flex; flex-direction: column; align-items: center; padding-bottom: 18px; }
+      .keiyo-box {
+        position: relative; width: min(232px, 68vw); padding: 16px 20px 30px; border-radius: 18px;
+        background: linear-gradient(165deg, #fdfcf6, #f1efe2 55%, #ddd9c6);
+        box-shadow: inset 0 2px 3px rgba(255,255,255,.95), inset 0 -6px 12px rgba(110,104,80,.28),
+          inset 3px 0 6px rgba(255,255,255,.4), inset -3px 0 6px rgba(110,104,80,.18),
+          0 10px 22px rgba(60,55,40,.32);
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        box-sizing: border-box;
+      }
+      .keiyo-nameplate {
+        width: 86%; padding: 6px 8px 7px; border-radius: 3px; text-align: center;
+        background: linear-gradient(180deg, #f6f4ea, #e7e3d2);
+        box-shadow: inset 0 0 0 1px rgba(90,84,64,.35), inset 0 1px 2px rgba(255,255,255,.9), 0 1px 2px rgba(90,84,64,.25);
+        color: #5a5442; user-select: none;
+      }
+      .keiyo-nameplate .keiyo-np-model {
+        display: block; font-family: "M PLUS 1", sans-serif; font-weight: 800;
+        font-size: 15px; letter-spacing: .34em; text-indent: .34em; line-height: 1.25;
+      }
+      .keiyo-nameplate .keiyo-np-sub {
+        display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .22em; text-indent: .22em;
+        color: rgba(90,84,66,.72); margin-top: 2px;
+      }
+      /* 段付き枠：外枠（明るい段）→内枠（窪み）→ボタン */
+      .keiyo-frame {
+        width: 100%; padding: 9px; border-radius: 14px; box-sizing: border-box;
+        background: linear-gradient(180deg, #c9c9bd, #a9a99b 45%, #8f8f83);
+        box-shadow: inset 0 2px 3px rgba(255,255,255,.65), inset 0 -2px 4px rgba(60,60,48,.45),
+          0 1px 2px rgba(90,84,64,.35);
+      }
+      .keiyo-frame-inner {
+        padding: 8px; border-radius: 10px;
+        background: linear-gradient(180deg, #7e7e74, #94948a);
+        box-shadow: inset 0 4px 10px rgba(40,40,32,.65), inset 0 -1px 2px rgba(255,255,255,.3);
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .keiyo-btn {
+        appearance: none; border: 0; cursor: pointer; width: 100%; height: 84px;
+        border-radius: 6px; padding: 0;
+        font-family: "M PLUS 1", sans-serif; font-weight: 700; font-size: 34px;
+        letter-spacing: .06em; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        transition: transform .045s ease, box-shadow .045s ease, filter .045s ease;
+      }
+      .keiyo-btn:focus-visible { outline: 3px solid #ffd94d; outline-offset: 3px; }
+      .keiyo-on {
+        background: linear-gradient(180deg, #3d3d3d 0%, #171717 45%, #0c0c0c);
+        box-shadow: 0 6px 0 #000, 0 8px 12px rgba(0,0,0,.5),
+          inset 0 2px 2px rgba(255,255,255,.35), inset 0 -3px 5px rgba(0,0,0,.8);
+        text-shadow: 0 1px 2px rgba(0,0,0,.6);
+      }
+      .keiyo-off {
+        background: linear-gradient(180deg, #e84a63 0%, #d21f47 45%, #b31238);
+        box-shadow: 0 6px 0 #7d0c28, 0 8px 12px rgba(0,0,0,.45),
+          inset 0 2px 2px rgba(255,255,255,.45), inset 0 -3px 5px rgba(110,0,26,.55);
+        text-shadow: 0 1px 2px rgba(110,0,26,.5);
+      }
+      .keiyo-btn:active { transform: translateY(4px); }
+      .keiyo-on:active { box-shadow: 0 2px 0 #000, 0 3px 6px rgba(0,0,0,.5), inset 0 2px 2px rgba(255,255,255,.3), inset 0 -3px 5px rgba(0,0,0,.8); }
+      .keiyo-off:active { box-shadow: 0 2px 0 #7d0c28, 0 3px 6px rgba(0,0,0,.45), inset 0 2px 2px rgba(255,255,255,.4), inset 0 -3px 5px rgba(110,0,26,.55); }
+      /* ONが押し込まれたままの状態（ラッチ、従来型と同じ） */
+      .keiyo-on.latched, .keiyo-on.is-on {
+        transform: translateY(5px); filter: brightness(.82);
+        box-shadow: 0 1px 0 #000, 0 2px 5px rgba(0,0,0,.6),
+          inset 0 3px 8px rgba(0,0,0,.85), inset 0 -1px 2px rgba(255,255,255,.15);
+      }
+      .keiyo-gland {
+        position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+        width: 36px; height: 20px;
+        background: linear-gradient(180deg, #55534e, #2c2a27 60%, #1b1a18);
+        clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+      }
+      .keiyo-cable {
+        position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%);
+        width: 22px; height: 18px; border-radius: 0 0 5px 5px;
+        background: linear-gradient(90deg, #33312f, #5c5955 42%, #262422);
+      }
+
+
+      /* 東武リモコン型：縦長のプラスチック板に丸ボタン3つ＋ひし形ボタン1つ
+         （乗りものニュース記事の説明に基づく再現。色・配置の細部は未確認のため素朴な配色） */
+      .swv-tobu { display: flex; flex-direction: column; align-items: center; }
+      .tobu-plate {
+        position: relative;
+        width: min(120px, 44vw); padding: 22px 0 26px;
+        border-radius: 26px;
+        background: linear-gradient(165deg, #eceae4, #cfccc2 55%, #b8b4a8);
+        border: 1px solid #9d998d;
+        box-shadow: 0 10px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.9),
+          inset 0 -10px 18px rgba(90,84,70,.2);
+        display: flex; flex-direction: column; align-items: center; gap: 18px;
+      }
+      .tobu-btn {
+        border-radius: 50%; border: 1px solid #26282c; cursor: pointer; padding: 0;
+        background: radial-gradient(circle at 35% 30%, #7a7e85, #3c3f45 55%, #1d1f23 100%);
+        box-shadow: 0 4px 0 #101215, 0 7px 12px rgba(0,0,0,.45),
+          inset 0 2px 3px rgba(255,255,255,.45), inset 0 -4px 6px rgba(0,0,0,.7);
+        transition: transform .05s, box-shadow .05s, filter .05s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .tobu-btn:focus-visible { outline: 3px solid #ffd94d; outline-offset: 3px; }
+      .tobu-btn:active, .tobu-btn.is-on {
+        transform: translateY(3px); filter: brightness(.85);
+        box-shadow: 0 1px 0 #101215, 0 3px 6px rgba(0,0,0,.5),
+          inset 0 3px 7px rgba(0,0,0,.8), inset 0 -2px 3px rgba(255,255,255,.15);
+      }
+      .tobu-main { width: 58px; height: 58px; }
+      .tobu-sub { width: 44px; height: 44px; }
+      .tobu-diamond {
+        width: 40px; height: 40px; border-radius: 8px; transform: rotate(45deg);
+        background: radial-gradient(circle at 35% 30%, #8b8f96, #4a4d53 55%, #26282c 100%);
+      }
+      .tobu-diamond:active { transform: rotate(45deg) translate(2px, 2px); }
+
       /* ---------- 箱メーカー切替（Ver 1.3.1：従来型のときだけ表示） ---------- */
       /* メーカー行が見えている間は、オーバーレイのパネルが状態プレートに
          重ならないよう、スイッチ表示エリアの下余白を広げる */
@@ -1342,6 +1462,8 @@
                 <option value="single">丸型単ボタン（パナソニック）</option>
                 <option value="promo">乗降案内型（押し込み式）</option>
                 <option value="krakka">Krakka型</option>
+              <option value="keiyo">京葉型（BS230B）</option>
+              <option value="tobu">東武リモコン型</option>
               </select>
             </div>
             <div class="swtype-row" id="makerRow" hidden>
@@ -1492,6 +1614,31 @@
               </div>
             </div>
             <p class="swv-note" id="swKrakkaState">停止中 — 押すと開始します</p>
+          </section>
+          <section class="sw-variant swv-keiyo" data-swvariant="keiyo" hidden aria-label="京葉型スイッチ（BS230B）">
+            <div class="keiyo-box">
+              <div class="keiyo-nameplate" aria-hidden="true">
+                <span class="keiyo-np-model">BS230B</span>
+                <span class="keiyo-np-sub">発車ベル</span>
+              </div>
+              <div class="keiyo-frame">
+                <div class="keiyo-frame-inner">
+                  <button type="button" class="keiyo-btn keiyo-on" id="swKeiyoOn" aria-pressed="false" aria-label="メロディ開始（京葉型ONボタン）">ON</button>
+                  <button type="button" class="keiyo-btn keiyo-off" id="swKeiyoOff" aria-label="停止（京葉型OFFボタン）">OFF</button>
+                </div>
+              </div>
+              <span class="keiyo-gland" aria-hidden="true"></span>
+              <span class="keiyo-cable" aria-hidden="true"></span>
+            </div>
+          </section>
+          <section class="sw-variant swv-tobu" data-swvariant="tobu" hidden aria-label="東武リモコン型スイッチ">
+            <div class="tobu-plate">
+              <button type="button" class="tobu-btn tobu-main" id="swTobuMain" aria-pressed="false" aria-label="東武リモコン型 主ボタン（押すたびに開始と停止が切り替わります）"></button>
+              <button type="button" class="tobu-btn tobu-sub" data-tobu-deco aria-label="東武リモコン型 ボタン（見た目のみ）"></button>
+              <button type="button" class="tobu-btn tobu-diamond" data-tobu-deco aria-label="東武リモコン型 ひし形ボタン（見た目のみ）"></button>
+              <button type="button" class="tobu-btn tobu-sub" data-tobu-deco aria-label="東武リモコン型 ボタン（見た目のみ）"></button>
+            </div>
+            <p class="swv-note" id="swTobuState">停止中 — 一番上の主ボタンを押すと開始します（他のボタンは見た目のみ）</p>
           </section>
           </div>
         </div>
@@ -1767,7 +1914,7 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.6</span>
+            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7</span>
           </div>
           <div class="row">
             <span class="cap" id="capSearch">検索</span>
@@ -2280,7 +2427,7 @@
             <p class="mic-status" id="diaStatus" role="status">指定した時刻に、下のシーケンス設定どおりの流れを自動で実行します。</p>
             <p class="ext-note">流れは会社や駅の運用に合わせて組み替えられます：各ステップの有効／無効、ベル停止条件（秒数／コーラス数）、放送のタイミング（ベル停止と同時／停止の○秒後／ドア閉の後）、各間隔（秒）を設定でき、名前を付けてプリセット保存できます（設定・プリセット・表示状態はこのブラウザに保存されます）。ドア閉は既存のドアスイッチパネルの「閉」と同じ操作で、選択中のドア音源で鳴ります。ホームドア閉は、ドア開閉連動がONでドア閉ステップも有効なときは連動側に任せて重ねて鳴らしません。扱い方式によっては、ベル停止は選択中の方式の止まり方になります。シャッフルがONのときは、発車ベルONのタイミングでシャッフル抽選が走り、その選曲で鳴ります（再生は1回だけです）。シナリオモード中はダイヤ発車を使えません（予約・実行は自動で取り消されます）。発車合図ステップは、通常モードでは合図の発出（時刻の記録・表示）として動作します。従来型＋箱メーカーが光波／旭電通のときは、シーケンス実行時にレピーターが自動で「進行」に切り替わります（発車ベルONの直前と発車合図の到達時。予約だけでは切り替わりません）。設定とプリセットは「書き出し」でJSONファイルに保存でき、「読み込み」で取り込めます（通常版とも相互に読み込みできます）。</p>
           </section>
-          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.6 / build 2026-12-17</p>
+          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7 / build 2026-12-18</p>
         </section>
 
         <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.6対応版）をご覧ください。</p>
@@ -2967,7 +3114,7 @@
         function playRescueSource(audio, gen, buf) {
           var key = playWaitKey(audio);
           var st = fbState[key];
-          var dest = audio === melody ? melodyGain : audio === toji ? tojiGain : (shifter ? shifter.input : null);
+          var dest = audio === melody ? (window.__v17Track ? window.__v17Track.melody.input : melodyGain) : audio === toji ? (window.__v17Track ? window.__v17Track.toji.input : tojiGain) : (shifter ? shifter.input : null);
           if (!dest) { failFallback(audio, gen, "rescue", "no-graph"); return; }
           var node;
           try { node = actx.createBufferSource(); } catch (e) { failFallback(audio, gen, "rescue", "no-source"); return; }
@@ -3337,13 +3484,28 @@
                メロディと放送の合流点だけを通るので、ブザー（inGain直結）・操作音・
                ドア音（別要素の再生）には効かない */
             spatialChain = createSpatial(actx);
-            actx.createMediaElementSource(melody).connect(melodyGain);
+            /* Ver1.7 曲ごと音量・EQ（低音/高音）・フェード用チェーンを
+               メロディ／放送それぞれに挟む。ダッキング（melodyGain）・
+               マイク用減衰（tojiGain）とは別段なので競合しない */
+            function v17MakeTrackChain() {
+              var g = actx.createGain();
+              var lo = actx.createBiquadFilter(); lo.type = "lowshelf"; lo.frequency.value = 200;
+              var hi = actx.createBiquadFilter(); hi.type = "highshelf"; hi.frequency.value = 4000;
+              var fade = actx.createGain();
+              g.connect(lo); lo.connect(hi); hi.connect(fade);
+              return { input: g, gain: g, low: lo, high: hi, fade: fade };
+            }
+            window.__v17Track = { melody: v17MakeTrackChain(), toji: v17MakeTrackChain(), ctx: actx };
+            if (window.__v17ApplyTrackNodes) window.__v17ApplyTrackNodes();
+            actx.createMediaElementSource(melody).connect(window.__v17Track.melody.input);
+            window.__v17Track.melody.fade.connect(melodyGain);
             melodyGain.connect(degradeChain.input);
             /* 放送側も専用ゲイン（tojiGain）を挟む：マイク放送中のダッキング（約30%）はここで調整する。通常時は等倍で従来と同一の経路 */
             tojiGain = actx.createGain();
             tojiGain.gain.value = micDuckOn ? 0.3 : 1;
             tojiDuckApplied = tojiGain.gain.value;
-            actx.createMediaElementSource(toji).connect(tojiGain);
+            actx.createMediaElementSource(toji).connect(window.__v17Track.toji.input);
+            window.__v17Track.toji.fade.connect(tojiGain);
             tojiGain.connect(degradeChain.input);
             degradeChain.output.connect(spatialChain.input);
             /* Ver1.5 音量差補正用ゲイン（メロディ／放送／複数番線に効き、ブザーには効かない） */
@@ -3351,15 +3513,26 @@
             window.__simLoudGainNode.gain.value = Math.pow(10, (window.__simLoudGainDb || 0) / 20);
             spatialChain.output.connect(window.__simLoudGainNode);
             window.__simLoudGainNode.connect(inGain);
+            /* Ver1.7 A/B比較用ドライタップ：劣化チェーン入力（曲ごと設定・
+               ダッキング・マイク合流後）から直接 inGain へ。バイパス時は
+               ウェット側（loudGain）を0にし、こちらを1へクロスフェードする */
+            var v17DryGain = actx.createGain();
+            v17DryGain.gain.value = 0;
+            degradeChain.input.connect(v17DryGain);
+            v17DryGain.connect(inGain);
+            window.__v17FxDry = v17DryGain;
+            if (window.__v17ApplyBypass) window.__v17ApplyBypass();
             /* ブザーも同じピッチシフター・マスターゲインを通す（減衰・劣化の対象外なので inGain 直結） */
             actx.createMediaElementSource(buzzer).connect(inGain);
             shifter = createPitchShifter(actx);
+            window.__v17Shifter = shifter; /* Ver1.7 A/B比較用 */
             inGain.connect(shifter.input);
             masterGain = actx.createGain();
             shifter.output.connect(masterGain);
             /* 通信環境シミュレーションの音切れは出力段のゲイン（dropoutGain）で実現する。
                最終段なのでメロディ・放送・ブザーの全てに効く */
             dropoutGain = actx.createGain();
+            window.__v17DropoutGain = dropoutGain; /* Ver1.7 A/B比較用 */
             masterGain.connect(dropoutGain);
             /* 最終段のリミッター：リバーブ最大（＋500）などウェットを大きく足したときに
                合算ピークがクリップしっぱなしにならないよう、ピークだけを抑える。
@@ -3376,6 +3549,7 @@
             /* 通信環境シミュレーションの常時ノイズ：出力段に直接足す
                （音質劣化が0%でバイパス状態でもノイズが聞こえるようにするため） */
             commNoiseGain = actx.createGain();
+            window.__v17CommNoiseGain = commNoiseGain; /* Ver1.7 A/B比較用 */
             commNoiseGain.gain.value = 0;
             var commNoiseSrc = actx.createBufferSource();
             commNoiseSrc.buffer = makeNoiseBuffer(actx);
@@ -4471,7 +4645,10 @@
           },
           setGapMs: function (ms) { if (isFinite(ms)) setGapSec(ms / 1000); },
           spatialState: function () { return spatialChain && spatialChain.getState ? spatialChain.getState() : null; },
-          duckState: function () { return { enabled: duckEnabled, levelPct: duckLevelPct, target: duckTarget, applied: duckApplied }; }
+          duckState: function () { return { enabled: duckEnabled, levelPct: duckLevelPct, target: duckTarget, applied: duckApplied }; },
+          /* Ver1.7 A/B比較のバイパス解除時に通信シミュレーションを戻す */
+          applyComm: function () { applyComm(); },
+          commState: function () { return commEnabled; }
         };
 
         /* ---------- 通信環境シミュレーション ----------
@@ -4598,6 +4775,153 @@
         }
         function cancelTojiSchedule() {
           if (tojiTimer) { clearTimeout(tojiTimer); tojiTimer = null; }
+        }
+        /* ---------- Ver1.7 フェード／放送の重なり ----------
+           設定は Ver1.7 モジュールが window.__v17Settings に保持する
+           （fadeIn／fadeOut／overlap、単位は秒、初期値0＝従来動作）。
+           フェードはメロディ側の専用ゲイン（__v17Track.melody.fade）で
+           行い、代替経路で鳴っている場合は要素音量のトゥイーンで近似する */
+        var v17TailTimer = null;
+        var v17TailActive = false;
+        var v17FadeInPending = false;
+        var v17FadeTween = null;
+        var v17OverlapFiredKey = null;
+        var v17FadeOutArmedKey = null;
+        function v17Set(name) {
+          var v = window.__v17Settings ? parseFloat(window.__v17Settings[name]) : 0;
+          return isFinite(v) && v > 0 ? v : 0;
+        }
+        function v17FadeGainNode() {
+          return window.__v17Track ? window.__v17Track.melody.fade : null;
+        }
+        function v17CancelTail() {
+          if (v17TailTimer) { clearTimeout(v17TailTimer); v17TailTimer = null; }
+          if (v17FadeTween) { clearInterval(v17FadeTween); v17FadeTween = null; }
+          v17TailActive = false;
+        }
+        function v17ResetFade() {
+          var node = v17FadeGainNode();
+          if (node && actx) {
+            try {
+              node.gain.cancelScheduledValues(actx.currentTime);
+              node.gain.setTargetAtTime(1, actx.currentTime, 0.01);
+            } catch (e) {}
+          }
+        }
+        /* 代替経路／グラフ無し環境向け：要素音量を from→to へ寄せる */
+        function v17ElementFade(from, to, durSec) {
+          if (v17FadeTween) { clearInterval(v17FadeTween); v17FadeTween = null; }
+          var base = Math.pow(vol.value / 100, 1.6) *
+            (window.__v17TrackVol ? window.__v17TrackVol("melody") : 1);
+          var el = fbState.melody.active && fbMelody ? fbMelody : melody;
+          if (durSec <= 0) { try { el.volume = Math.max(0, Math.min(1, base * to)); } catch (e) {} return; }
+          var t0 = Date.now();
+          v17FadeTween = setInterval(function () {
+            var r = Math.min(1, (Date.now() - t0) / (durSec * 1000));
+            var f = from + (to - from) * r;
+            try { el.volume = Math.max(0, Math.min(1, base * f)); } catch (e) {}
+            if (r >= 1) { clearInterval(v17FadeTween); v17FadeTween = null; }
+          }, 30);
+        }
+        function v17StartFadeIn() {
+          var f = v17Set("fadeIn");
+          var node = v17FadeGainNode();
+          if (node && actx && !fbState.melody.active) {
+            var now = actx.currentTime;
+            try {
+              node.gain.cancelScheduledValues(now);
+              if (f > 0) {
+                node.gain.setValueAtTime(0, now);
+                node.gain.linearRampToValueAtTime(1, now + f);
+              } else {
+                node.gain.setValueAtTime(1, now);
+              }
+            } catch (e) {}
+          } else if (f > 0) {
+            v17ElementFade(0, 1, f);
+          }
+        }
+        /* メロディを delaySec 後に止める。フェードアウトはその終わりに
+           合わせて掛ける（delaySec=0 ならフェードアウト長ぶん残す）。
+           放送は呼び出し側で開始済み／予約済みの前提で、ここでは触らない */
+        function v17StopMelodyDelayed(delaySec) {
+          v17CancelTail();
+          var fade = v17Set("fadeOut");
+          var total = delaySec > 0 ? delaySec : fade;
+          if (total <= 0) {
+            melody.pause();
+            stopFallback(melody);
+            try { melody.currentTime = 0; } catch (e) {}
+            return;
+          }
+          v17TailActive = true;
+          var rampDur = fade > 0 ? Math.min(fade, total) : 0;
+          var node = v17FadeGainNode();
+          if (rampDur > 0 && node && actx && !fbState.melody.active) {
+            var now = actx.currentTime;
+            try {
+              var cur = node.gain.value;
+              node.gain.cancelScheduledValues(now);
+              node.gain.setValueAtTime(cur, now + (total - rampDur));
+              node.gain.linearRampToValueAtTime(0, now + total);
+            } catch (e) {}
+          } else if (rampDur > 0) {
+            setTimeout(function () { v17ElementFade(1, 0, rampDur); }, (total - rampDur) * 1000);
+          }
+          v17TailTimer = setTimeout(function () {
+            v17TailTimer = null;
+            v17TailActive = false;
+            melody.pause();
+            stopFallback(melody);
+            try { melody.currentTime = 0; } catch (e) {}
+            v17ResetFade();
+            refreshDucking();
+            updateDetail();
+          }, total * 1000);
+        }
+        /* 自然終了（1コーラス／完奏／継続終了）へ向けた見張り：
+           ・フェードアウトを終了に合わせて掛ける
+           ・重なり秒だけ放送開始を前倒しする（対象は1コーラス・
+             長野完奏・西荻窪継続終了。立川／新幹線／新前橋は対象外） */
+        function v17EndWatcher() {
+          if (!playing) { v17OverlapFiredKey = null; v17FadeOutArmedKey = null; return; }
+          var overlap = v17Set("overlap");
+          var fade = v17Set("fadeOut");
+          if (overlap <= 0 && fade <= 0) return;
+          var el = fbState.melody.active && fbMelody ? fbMelody : melody;
+          if (!el || el.paused) return;
+          var end = entryEnd(melody);
+          if (end == null) {
+            if (!isFinite(el.duration) || el.duration <= 0) return;
+            end = el.duration;
+          }
+          var remain = (end - el.currentTime) / (speed || 1);
+          if (remain < 0) return;
+          var runKey = currentPattern + "|" + startedAt;
+          if (chorusEndStops() && fade > 0 && remain <= fade && v17FadeOutArmedKey !== runKey) {
+            v17FadeOutArmedKey = runKey;
+            var node = v17FadeGainNode();
+            if (node && actx && !fbState.melody.active) {
+              var now = actx.currentTime;
+              try {
+                node.gain.cancelScheduledValues(now);
+                node.gain.setValueAtTime(node.gain.value, now);
+                node.gain.linearRampToValueAtTime(0, now + Math.max(0.01, remain));
+              } catch (e) {}
+            } else {
+              v17ElementFade(1, 0, Math.max(0.01, remain));
+            }
+          }
+          var overlapEligible = chorusPlaying || nishiTail ||
+            (naganoRun && !naganoContinue && !promoLock && !btnOnHeld);
+          if (overlap > 0 && overlapEligible && hasToji() && !announcing &&
+              remain <= overlap && v17OverlapFiredKey !== runKey) {
+            v17OverlapFiredKey = runKey;
+            announcing = true;
+            cancelTojiSchedule();
+            playFromStart(toji);
+            updateDetail();
+          }
         }
         function scheduleToji() {
           cancelTojiSchedule();
@@ -4728,7 +5052,7 @@
            減衰ONならメロディ側ゲインを約35%へ、そうでなければ等倍へ、
            時定数0.09秒の setTargetAtTime で約0.25秒かけてなめらかに移す */
         function refreshDucking() {
-          var overlap = playing && announcing && !toji.paused;
+          var overlap = (playing || v17TailActive) && announcing && !toji.paused; /* Ver1.7 テール中も減衰 */
           var target = (duckEnabled && overlap) ? duckLevelPct / 100 : 1;
           /* マイク放送中はメロディも約30%まで下げる（放送側は tojiGain で別途下げる） */
           if (micDuckOn && target > 0.3) target = 0.3;
@@ -4786,6 +5110,10 @@
 
         function applyVolume() {
           var v = Math.pow(vol.value / 100, 1.6);
+          /* Ver1.7 曲ごと音量（グラフ経路は専用ゲイン側で効くため、
+             ここでは要素直結・代替経路の音量にだけ掛ける） */
+          var v17MelVol = window.__v17TrackVol ? window.__v17TrackVol("melody") : 1;
+          var v17TojiVol = window.__v17TrackVol ? window.__v17TrackVol("toji") : 1;
           if (masterGain) {
             /* Web Audio グラフ経由のときはマスターゲインで音量を決める（要素側は等倍） */
             masterGain.gain.value = v;
@@ -4794,13 +5122,13 @@
             buzzer.volume = 1;
           } else {
             /* 要素直結のときは減衰率も掛ける（放送側は従来通り） */
-            melody.volume = Math.max(0, Math.min(1, v * duckFactorNow));
-            toji.volume = v;
+            melody.volume = Math.max(0, Math.min(1, v * duckFactorNow * v17MelVol));
+            toji.volume = Math.max(0, Math.min(1, v * v17TojiVol));
             buzzer.volume = v;
           }
           /* 代替経路の要素はグラフを通らないので、常に要素側の音量でマスター音量に合わせる */
-          if (fbMelody) fbMelody.volume = v;
-          if (fbToji) fbToji.volume = v;
+          if (fbMelody) fbMelody.volume = Math.max(0, Math.min(1, v * v17MelVol));
+          if (fbToji) fbToji.volume = Math.max(0, Math.min(1, v * v17TojiVol));
           if (fbBuzzer) fbBuzzer.volume = v;
         }
         applyVolume();
@@ -4840,7 +5168,10 @@
             }
             return;
           }
-          if (tachiTail && playing) {
+          if (v17TailActive && !playing && !announcing) {
+            statusText.textContent = "フェードアウト中";
+            statusDetail.textContent = PATTERNS[currentPattern].name;
+          } else if (tachiTail && playing) {
             statusText.textContent = "立川式：メロディ継続中";
             statusDetail.textContent = (hasToji() ? TOJI_PATTERNS[currentToji].name + " ＋ " : "") + PATTERNS[currentPattern].name + " ・ " + fmt((Date.now() - startedAt) / 1000) + fbNote;
           } else if (shinkansenOverlay && playing) {
@@ -4876,18 +5207,31 @@
         /* 範囲指定つきエントリ（どこベル取込など、{start, end} を秒で持つもの）の
            開始位置・終端・範囲指定の有無を、現在の選択から引く */
         function entryStart(audio) {
+          /* Ver1.7 ループ開始位置の曲ごと上書き（メロディのみ） */
+          if (audio === melody && window.__v17LoopOverride) {
+            var ov = window.__v17LoopOverride("melody");
+            if (ov && ov.startMs != null) return ov.startMs / 1000;
+          }
           var e = null;
           if (audio === melody) e = PATTERNS[currentPattern];
           else if (audio === toji) e = TOJI_PATTERNS[currentToji];
           return e && e.start ? e.start : 0;
         }
         function entryEnd(audio) {
+          /* Ver1.7 ループ終了位置の曲ごと上書き（メロディのみ） */
+          if (audio === melody && window.__v17LoopOverride) {
+            var ov = window.__v17LoopOverride("melody");
+            if (ov && ov.endMs != null) return ov.endMs / 1000;
+          }
           var e = null;
           if (audio === melody) e = PATTERNS[currentPattern];
           else if (audio === toji) e = TOJI_PATTERNS[currentToji];
           return e && e.end != null ? e.end : null;
         }
         function entryRanged(audio) {
+          /* Ver1.7 ループ位置が保存されている曲は範囲指定扱いにする
+             （ネイティブループを外し、範囲ガードで巻き戻す／終わらせる） */
+          if (audio === melody && window.__v17LoopOverride && window.__v17LoopOverride("melody")) return true;
           var e = null;
           if (audio === melody) e = PATTERNS[currentPattern];
           else if (audio === toji) e = TOJI_PATTERNS[currentToji];
@@ -5129,6 +5473,11 @@
           if (fbIsActive(audio, gen)) return;
           if (gen != null && playFiredGen[key] === gen) return;
           if (gen != null) playFiredGen[key] = gen;
+          /* Ver1.7 ON開始時のフェードイン（startMelody 経由の開始だけ） */
+          if (audio === melody && v17FadeInPending) {
+            v17FadeInPending = false;
+            v17StartFadeIn();
+          }
           var p = audio.play();
           if (p && typeof p.catch === "function") {
             p.catch(function (err) {
@@ -5202,6 +5551,8 @@
         }
 
         function startMelody() {
+          v17CancelTail(); /* Ver1.7 フェード／重なりテール中の再ONはテールを打ち切る */
+          v17FadeInPending = true;
           var wasAnnouncing = announcing;
           playing = true;
           tachiTail = false;
@@ -5357,13 +5708,25 @@
             updateDetail();
             return;
           }
+          /* Ver1.7 重なり／フェードアウト：
+             ・重なり秒>0で放送あり：放送をすぐ開始し、メロディは
+               重なり秒だけ残してから止める（無音の長さは挟まない）
+             ・フェードアウト秒>0：メロディをフェードしながら止め、
+               放送は従来どおり無音の長さの後に開始する
+             ・どちらも0：従来どおり即停止 */
+          var v17WasPlaying = playing;
+          var v17OverlapSec = v17Set("overlap");
           if (playing) {
-            melody.pause();
-            stopFallback(melody); /* 代替経路で鳴っているメロディも確実に止める */
-            try { melody.currentTime = 0; } catch (e) {}
             playing = false;
             chorusPlaying = false;
             if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+            if ((v17OverlapSec > 0 && hasToji()) || v17Set("fadeOut") > 0) {
+              v17StopMelodyDelayed(v17OverlapSec > 0 && hasToji() ? v17OverlapSec : 0);
+            } else {
+              melody.pause();
+              stopFallback(melody); /* 代替経路で鳴っているメロディも確実に止める */
+              try { melody.currentTime = 0; } catch (e) {}
+            }
           }
           btnOn.classList.remove("latched");
           btnOn.setAttribute("aria-pressed", "false");
@@ -5371,7 +5734,14 @@
           /* 放送「なし」のときはメロディを止めるだけで、放送は流さない。
              放送があるときは、メロディが止まってから「無音の長さ」だけ空けて鳴らす */
           announcing = hasToji();
-          if (announcing) scheduleToji();
+          if (announcing) {
+            if (v17WasPlaying && v17OverlapSec > 0) {
+              cancelTojiSchedule();
+              playFromStart(toji);
+            } else {
+              scheduleToji();
+            }
+          }
           updateDetail();
         }
 
@@ -5568,6 +5938,7 @@
               }
             }
           }
+          v17EndWatcher(); /* Ver1.7 フェードアウト／重なり前倒し */
           if (entryRanged(melody) && melody.loop) melody.loop = false;
           if (!melody.paused) {
             var mEnd = entryEnd(melody);
@@ -5698,6 +6069,28 @@
         /* キーボード割当の「放送を再生」用フック：選択中の放送を頭から1回鳴らす。
            既存の再生経路（playFromStart：読み込み待ち・代替経路・エフェクト
            チェーン・範囲指定）へそのまま乗せる。放送「なし」のときは false */
+        /* Ver1.7 モジュール向け公開フック（選択・状態・テール制御） */
+        window.__v17Core = {
+          state: function () {
+            return {
+              playing: playing, announcing: announcing, playMode: playMode,
+              chorusPlaying: chorusPlaying, tachiTail: tachiTail, nishiTail: nishiTail,
+              shinmaeTail: shinmaeTail, naganoRun: naganoRun,
+              shinkansenOverlay: shinkansenOverlay,
+              currentPattern: currentPattern, currentToji: currentToji,
+              tailActive: v17TailActive
+            };
+          },
+          patterns: function () { return PATTERNS; },
+          tojiPatterns: function () { return TOJI_PATTERNS; },
+          entryStart: function () { return entryStart(melody); },
+          entryEnd: function () { return entryEnd(melody); },
+          cancelTail: function () { v17CancelTail(); v17ResetFade(); },
+          fadeGain: function () {
+            var n = v17FadeGainNode();
+            return n ? n.gain.value : null;
+          }
+        };
         window.__simPlayTojiNow = function () {
           if (!hasToji()) return false;
           cancelTojiSchedule();
@@ -7543,12 +7936,15 @@
         pan: panEl ? (isFinite(parseFloat(panEl.value)) ? parseFloat(panEl.value) : 0) : 0,
         swType: swTypeEl ? swTypeEl.value : null,
         boxMaker: pressedMaker(["data-makertab", "data-maker"]),
-        btnMaker: pressedMaker(["data-btnmakertab", "data-btnmaker"])
+        btnMaker: pressedMaker(["data-btnmakertab", "data-btnmaker"]),
+        v17: (window.__v17Share ? window.__v17Share.get() : null)
       };
     }
     window.__simPresetState = { capture: captureState, apply: function (st) { applyState(st); } };
     function applyState(s) {
       if (!s) return;
+      /* Ver1.7 設定（旧形式プリセットには無い。その場合は現在の設定を維持） */
+      if (s.v17 && window.__v17Share) window.__v17Share.apply(s.v17);
       if (s.melody && melByKey[s.melody]) melByKey[s.melody].btn.click();
       if (s.toji && tojiByKey[s.toji]) tojiByKey[s.toji].btn.click();
       var volEl = $("vol"), speedEl = $("speed"), pitchNum = $("pitchNum"), degEl = $("degrade");
@@ -7593,8 +7989,9 @@
       }
       if ("swType" in s && typeof s.swType === "string") {
         var swSel = $("swTypeSel");
-        if (swSel && ["classic", "round", "single", "promo", "krakka"].indexOf(s.swType) >= 0) {
-          swSel.value = s.swType;
+        var swTypeVal = s.swType === "metro" ? "single" : s.swType; /* 旧metro型は丸型単ボタンへ */
+        if (swSel && ["classic", "round", "single", "promo", "krakka", "keiyo", "tobu"].indexOf(swTypeVal) >= 0) {
+          swSel.value = swTypeVal;
           swSel.dispatchEvent(new Event("change", { bubbles: true }));
         }
       }
@@ -8056,7 +8453,7 @@
       if (override) { simOpSound(override); return; }
       var swType = null;
       try { swType = window.localStorage.getItem("suitutisimiyureta.switchType.v1"); } catch (e) {}
-      if (swType === "single" || swType === "krakka") { playOpKind("light"); return; }
+      if (swType === "single" || swType === "krakka" || swType === "tobu") { playOpKind("light"); return; }
       playOpKind(on ? "on" : "off");
     }
     if (btnOn) btnOn.addEventListener("click", function () { opSound(true); });
@@ -9029,7 +9426,10 @@
       if (!a) return false;
       if (!a.url) a.url = URL.createObjectURL(a.file);
       var startMs = rec.startMs == null ? 0 : rec.startMs;
-      var entry = { name: rec.name, src: a.url, start: startMs / 1000, end: null };
+      var entry = { name: rec.name, src: a.url, start: startMs / 1000, end: null,
+        /* Ver1.7 曲ごと設定キー用（おしベル） */
+        fileName: a.file ? a.file.name : (rec.fileName || null),
+        fileSize: a.file ? a.file.size : null, rel: rec.fileName || rec.name };
       if (rec.endMs != null && rec.endMs > startMs) entry.end = rec.endMs / 1000;
       var key = "dkb" + (++keySeq);
       var btn = document.createElement("button");
@@ -10101,9 +10501,9 @@
     "use strict";
     function $(id) { return document.getElementById(id); }
     var KEY = "suitutisimiyureta.switchType.v1";
-    var TYPES = { classic: true, round: true, single: true, promo: true, krakka: true };
+    var TYPES = { classic: true, round: true, single: true, promo: true, krakka: true, keiyo: true, tobu: true };
     var type = "classic";
-    try { var saved = window.localStorage.getItem(KEY); if (saved && TYPES[saved]) type = saved; } catch (e) {}
+    try { var saved = window.localStorage.getItem(KEY); if (saved === "metro") { type = "single"; window.localStorage.setItem(KEY, type); } else if (saved && TYPES[saved]) type = saved; } catch (e) {} /* 旧metro型保存値は丸型単ボタンへ */
     var btnOn = $("btnOn"), btnOff = $("btnOff"), lamp = $("lamp");
     var boxWrap = document.querySelector(".box-wrap");
     var variants = Array.prototype.slice.call(document.querySelectorAll("[data-swvariant]"));
@@ -10113,6 +10513,8 @@
         singleState = $("swSingleState"), singleCount = $("swSingleCount");
     var promoBtn = $("swPromoBtn"), promoState = $("swPromoState");
     var krakkaBtn = $("swKrakkaBtn"), krakkaState = $("swKrakkaState");
+    var keiyoOn = $("swKeiyoOn"), keiyoOff = $("swKeiyoOff");
+    var tobuMain = $("swTobuMain"), tobuState = $("swTobuState");
     var pressCount = 0;
 
     function isOn() {
@@ -10128,6 +10530,9 @@
       if (roundOn) { roundOn.classList.toggle("is-on", on); roundOn.setAttribute("aria-pressed", on ? "true" : "false"); }
       if (krakkaBtn) { krakkaBtn.classList.toggle("is-on", on); krakkaBtn.setAttribute("aria-pressed", on ? "true" : "false"); }
       if (krakkaState) krakkaState.textContent = on ? "ON中（メロディ鳴動中） — もう一度押すと停止します" : "停止中 — 押すと開始します";
+      if (keiyoOn) { keiyoOn.classList.toggle("latched", on); keiyoOn.classList.toggle("is-on", on); keiyoOn.setAttribute("aria-pressed", on ? "true" : "false"); }
+      if (tobuMain) { tobuMain.classList.toggle("is-on", on); tobuMain.setAttribute("aria-pressed", on ? "true" : "false"); }
+      if (tobuState) tobuState.textContent = on ? "ON中（メロディ鳴動中） — 主ボタンをもう一度押すと停止します（他のボタンは見た目のみ）" : "停止中 — 一番上の主ボタンを押すと開始します（他のボタンは見た目のみ）";
       if (singleBtn) { singleBtn.classList.toggle("is-on", on); singleBtn.setAttribute("aria-pressed", on ? "true" : "false"); }
       if (singleLamp) singleLamp.classList.toggle("on", on || lampOn);
       if (singleState) singleState.textContent = (on || lampOn) ? "ON中（鳴動中）" : "停止中";
@@ -10175,6 +10580,19 @@
 
     /* 【4】Krakka型：押して開始、もう一度押して停止のトグル */
     if (krakkaBtn) krakkaBtn.addEventListener("click", function () {
+      if (isOn()) { if (btnOff) btnOff.click(); } else { if (btnOn) btnOn.click(); }
+      sync();
+    });
+
+    /* 【5】京葉型（BS230B）：従来型と同じON／OFFラッチ動作 */
+    if (keiyoOn) keiyoOn.addEventListener("click", function () { if (btnOn) btnOn.click(); sync(); });
+    if (keiyoOff) keiyoOff.addEventListener("click", function () { if (btnOff) btnOff.click(); sync(); });
+
+
+    /* 【6】東武リモコン型：主ボタン（一番上の丸）で開始／停止のトグル。
+       他の丸ボタン2つとひし形ボタンは、実機の割当が確定できないため見た目のみ
+       （押下アニメーションのみで、機能は割り当てない） */
+    if (tobuMain) tobuMain.addEventListener("click", function () {
       if (isOn()) { if (btnOff) btnOff.click(); } else { if (btnOn) btnOn.click(); }
       sync();
     });
@@ -10384,7 +10802,9 @@
         if (!window.__simRegister) return;
         var name = f.name.replace(/\.[^.]+$/, "");
         var key = "imp" + (++seq) + "_" + Date.now().toString(36);
-        var entry = { name: name, src: URL.createObjectURL(f) };
+        var entry = { name: name, src: URL.createObjectURL(f),
+          /* Ver1.7 曲ごと設定キー用 */
+          fileName: f.name, fileSize: f.size, rel: f.name };
         var btn = document.createElement("button");
         btn.type = "button";
         btn.setAttribute("aria-pressed", "false");
@@ -10801,7 +11221,9 @@
           var name = stripExt(it.file.name);
           var url = URL.createObjectURL(it.file);
           var key = (kind === "melody" ? "fldm" : "fldt") + (++seq) + "_" + Date.now().toString(36);
-          var entry = { name: name, src: url, group: gname };
+          var entry = { name: name, src: url, group: gname,
+            /* Ver1.7 曲ごと設定キー用：相対パス＋サイズで同名衝突を回避 */
+            fileName: it.file.name, fileSize: it.file.size, rel: relInside(it) };
           var btn = document.createElement("button");
           btn.type = "button";
           btn.setAttribute("aria-pressed", "false");
@@ -12632,7 +13054,7 @@
     function swTypeNow() {
       var s = $("swTypeSel");
       if (s && s.value) return s.value;
-      return swLs("suitutisimiyureta.switchType.v1", { classic: 1, round: 1, single: 1, promo: 1, krakka: 1 }, "classic");
+      return swLs("suitutisimiyureta.switchType.v1", { classic: 1, round: 1, single: 1, promo: 1, krakka: 1, keiyo: 1, tobu: 1 }, "classic");
     }
     function swBoxMakerNow() {
       return swLs("suitutisimiyureta.boxMaker.v1", { kasuga: 1, koha: 1, asahi: 1 }, "kasuga");
@@ -12894,12 +13316,63 @@
         btn.setAttribute("aria-pressed", playing ? "true" : "false");
       } };
     }
+    /* 【京葉型（BS230B）】小型箱＋段付き枠＋黒ON／赤OFF縦並び（従来型と同じラッチ） */
+    function buildSwKeiyo(n) {
+      var box = swEl("div", "keiyo-box");
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", n + "番線 京葉型スイッチ（BS230B）");
+      var np = swEl("div", "keiyo-nameplate");
+      np.setAttribute("aria-hidden", "true");
+      np.appendChild(swEl("span", "keiyo-np-model", "BS230B"));
+      np.appendChild(swEl("span", "keiyo-np-sub", "発車ベル"));
+      box.appendChild(np);
+      var frame = swEl("div", "keiyo-frame");
+      var inner = swEl("div", "keiyo-frame-inner");
+      var on = swBtn("keiyo-btn keiyo-on", n + "番線 京葉型スイッチ ON");
+      on.textContent = "ON";
+      var off = swBtn("keiyo-btn keiyo-off", n + "番線 京葉型スイッチ OFF");
+      off.textContent = "OFF";
+      off.removeAttribute("aria-pressed");
+      inner.appendChild(on); inner.appendChild(off);
+      frame.appendChild(inner);
+      box.appendChild(frame);
+      var gland = swEl("span", "keiyo-gland"); gland.setAttribute("aria-hidden", "true");
+      var cable = swEl("span", "keiyo-cable"); cable.setAttribute("aria-hidden", "true");
+      box.appendChild(gland); box.appendChild(cable);
+      on.addEventListener("click", function () { api.on(n); });
+      off.addEventListener("click", function () { api.off(n); });
+      return { root: box, sync: function (playing) {
+        on.classList.toggle("latched", playing);
+        on.classList.toggle("is-on", playing);
+        on.setAttribute("aria-pressed", playing ? "true" : "false");
+      } };
+    }
+    /* 【東武リモコン型】縦長板＋丸3＋ひし形1。主ボタンでトグル、他は見た目のみ */
+    function buildSwTobu(n) {
+      var plate = swEl("div", "tobu-plate");
+      plate.setAttribute("role", "group");
+      plate.setAttribute("aria-label", n + "番線 東武リモコン型スイッチ");
+      var main = swBtn("tobu-btn tobu-main", n + "番線 東武リモコン型 主ボタン（押すたびに開始と停止が切り替わります）");
+      plate.appendChild(main);
+      ["tobu-btn tobu-sub", "tobu-btn tobu-diamond", "tobu-btn tobu-sub"].forEach(function (cls) {
+        var b = swBtn(cls, n + "番線 東武リモコン型 ボタン（見た目のみ）");
+        b.removeAttribute("aria-pressed");
+        plate.appendChild(b);
+      });
+      main.addEventListener("click", function () { api.toggle(n); });
+      return { root: plate, sync: function (playing) {
+        main.classList.toggle("is-on", playing);
+        main.setAttribute("aria-pressed", playing ? "true" : "false");
+      } };
+    }
     function buildPlatSwitch(n) {
       var type = swTypeNow();
       if (type === "round") return buildSwRound(n);
       if (type === "single") return buildSwSingle(n);
       if (type === "promo") return buildSwPromo(n);
       if (type === "krakka") return buildSwKrakka(n);
+      if (type === "keiyo") return buildSwKeiyo(n);
+      if (type === "tobu") return buildSwTobu(n);
       var maker = swBoxMakerNow();
       if (maker === "koha") return buildSwClassicKoha(n);
       if (maker === "asahi") return buildSwClassicAsahi(n);
@@ -13314,7 +13787,7 @@ var V15QR = (function () {
   sec.className = "ext-sec";
   sec.id = "v15Sec";
   sec.innerHTML =
-    '<h3>新機能（Ver 1.6）</h3>' +
+    '<h3>新機能（Ver 1.7）</h3>' +
     '<details id="v16Details" open><summary>Ver 1.6 の変更点</summary>' +
     '<ul class="v15-steps">' +
     '<li>音質劣化カスタム詳細：ローパス／ハイパス／ビット数／サンプルホールド／歪み／ノイズ／揺れ／レベル補正／ピーキング／コンプレッサーを個別に調整できます（劣化プリセットの下の折りたたみ内）。プリセットを選ぶとつまみが同期し、つまみを動かすとカスタム状態になります</li>' +
@@ -13598,6 +14071,25 @@ var V15QR = (function () {
     var st = $("statusText");
     ctx.font = "400 32px sans-serif"; ctx.fillStyle = "#5c5546";
     ctx.fillText(st ? st.textContent.trim() : "", W / 2, 625);
+    /* Ver1.7 テロップ：曲名・状態（ON/OFF・放送中等）・放送名を下部に自動表示 */
+    if (window.__v17TelopEnabled !== false) {
+      var tState = st ? st.textContent.trim() : "";
+      var tBc = window.__v17TelopBroadcast ? window.__v17TelopBroadcast() : "";
+      ctx.fillStyle = "rgba(20,18,14,0.84)";
+      ctx.fillRect(0, H - 112, W, 112);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(0, H - 112, 10, 112);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 38px sans-serif";
+      var tName = name;
+      if (tName.length > 30) tName = tName.slice(0, 30) + "…";
+      ctx.fillText(tName, 36, H - 64);
+      ctx.font = "700 30px sans-serif";
+      ctx.fillStyle = "#ffd9a0";
+      ctx.fillText((on ? "ON" : "OFF") + " ・ " + tState + (tBc ? " ・ 放送：" + tBc : ""), 36, H - 22);
+      ctx.textAlign = "center";
+    }
     /* 録画時間 */
     var sec2 = Math.floor((Date.now() - recStartAt) / 1000);
     ctx.textAlign = "right"; ctx.font = "400 28px monospace";
@@ -13660,6 +14152,7 @@ var V15QR = (function () {
     if (recorder && recorder.state !== "inactive") recorder.stop();
     else startRec();
   });
+  window.__simV17DrawRecFrame = drawRecFrame; /* Ver1.7 テロップ検証用 */
   window.__simV15Rec = {
     start: startRec,
     stop: function () { if (recorder && recorder.state !== "inactive") recorder.stop(); },
@@ -13688,7 +14181,12 @@ var V15QR = (function () {
           /* p[19]: 音の詳細設定。末尾追加なので旧形式データもそのまま読める */
           s.fxDetail ? [s.fxDetail.duckLevel, s.fxDetail.opVol, s.fxDetail.gapMs,
             s.fxDetail.reverbDur, s.fxDetail.reverbSize, s.fxDetail.autoPanOn ? 1 : 0,
-            s.fxDetail.autoPanRate, s.fxDetail.autoPanWidth] : null],
+            s.fxDetail.autoPanRate, s.fxDetail.autoPanWidth] : null,
+           /* p[20]: Ver1.7 設定（フェード・重なり・テロップ・ゲームパッド）。
+              末尾追加なので旧形式データもそのまま読める。曲ごと設定は対象外 */
+           s.v17 ? [s.v17.fadeIn, s.v17.fadeOut, s.v17.overlap, s.v17.telop ? 1 : 0,
+             s.v17.gamepadEnabled ? 1 : 0, s.v17.gamepadButton, s.v17.clickerKey,
+             s.v17.clickerMode] : null],
       pc: pc ? [pc.size, pc.order, pc.showEnv === false ? 0 : 1, pc.showV15 === false ? 0 : 1] : null,
       loud: cfg.loud ? 1 : 0,
       simple: cfg.simple ? 1 : 0
@@ -13714,6 +14212,12 @@ var V15QR = (function () {
       s.fxDetail = { duckLevel: p[19][0], opVol: p[19][1], gapMs: p[19][2],
         reverbDur: p[19][3], reverbSize: p[19][4], autoPanOn: !!p[19][5],
         autoPanRate: p[19][6], autoPanWidth: p[19][7] };
+    }
+    /* p[20] があれば Ver1.7 設定を復元する（旧形式のQR／コードには無い） */
+    if (Array.isArray(p[20]) && p[20].length >= 8) {
+      s.v17 = { fadeIn: p[20][0], fadeOut: p[20][1], overlap: p[20][2],
+        telop: !!p[20][3], gamepadEnabled: !!p[20][4], gamepadButton: p[20][5],
+        clickerKey: p[20][6], clickerMode: p[20][7] };
     }
     if (window.__simPresetState) window.__simPresetState.apply(s);
     if (Array.isArray(o.pc)) {
@@ -14106,5 +14610,1147 @@ var V15QR = (function () {
       });
     })();
     </script>
-  </body>
+  <script>
+/* =========================================================
+   Ver 1.7 新機能モジュール（通常版／おしベル共通）
+   1. 曲ごとの音量・EQ保存 2. フェードイン／アウト長さ調整
+   3. ループ開始・終了位置微調整（波形＋ドラッグ＋数値入力）
+   4. 放送の重なり開始タイミング 5. エフェクトプリセット自作保存
+   6. A/B比較ワンタップ（バイパス） 9. ゲームパッド／プレゼンクリッカー
+   10. 操作動画テロップ自動入れ
+   ＋ 京葉型（BS230B）スイッチは本体側の種類切替へ組み込み済み。
+
+   UI方針: 初期表示は従来どおり。音まわり（1〜6）はエフェクト詳細の
+   直下に折りたたみ（details）で置き、A/B比較だけ1行を常時表示する。
+   ゲームパッドはキーボード割当パネルの直下、テロップ切替は
+   操作動画書き出しの折りたたみ内。
+   曲ごと設定はQR／設定コード共有・駅設定プリセットの対象外
+   （フェード・重なり・テロップ・ゲームパッド設定は共有に含める）。
+   ========================================================= */
+(function () {
+  "use strict";
+  if (document.getElementById("v17Details")) return;
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, lo, hi) { v = parseFloat(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; }
+  function lsLoad(key, fallback) {
+    try { var v = JSON.parse(window.localStorage.getItem(key) || "null"); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function lsSave(key, val) { try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  var SETTINGS_KEY = "suitutisimiyureta.v17.settings.v1";
+  var TRACKS_KEY = "suitutisimiyureta.v17.tracks.v1";
+  var FXPRESETS_KEY = "suitutisimiyureta.v17.fxPresets.v1";
+
+  var settings = lsLoad(SETTINGS_KEY, {});
+  if (!settings || typeof settings !== "object") settings = {};
+  settings.fadeIn = clamp(settings.fadeIn == null ? 0 : settings.fadeIn, 0, 5);
+  settings.fadeOut = clamp(settings.fadeOut == null ? 0 : settings.fadeOut, 0, 5);
+  settings.overlap = clamp(settings.overlap == null ? 0 : settings.overlap, 0, 10);
+  if (typeof settings.telop !== "boolean") settings.telop = true;
+  if (typeof settings.gamepadEnabled !== "boolean") settings.gamepadEnabled = true;
+  settings.gamepadButton = Math.round(clamp(settings.gamepadButton == null ? 0 : settings.gamepadButton, 0, 15));
+  if (typeof settings.clickerKey !== "string") settings.clickerKey = "";
+  if (settings.clickerMode !== "toggle") settings.clickerMode = "momentary";
+  window.__v17Settings = settings;
+  window.__v17TelopEnabled = settings.telop;
+  function saveSettings() {
+    lsSave(SETTINGS_KEY, settings);
+    window.__v17Settings = settings;
+    window.__v17TelopEnabled = settings.telop;
+  }
+
+  var tracks = lsLoad(TRACKS_KEY, {});
+  if (!tracks || typeof tracks !== "object" || Array.isArray(tracks)) tracks = {};
+  function saveTracks() { lsSave(TRACKS_KEY, tracks); }
+
+  var isOshbell = (document.title || "").indexOf("おしベル") >= 0 || !!$("folderPanel");
+  var melodyEl = $("melodyAudio"), tojiEl = $("tojiAudio");
+
+  /* ---------- 曲の同一性（保存キー） ----------
+     通常版: 曲ID（data-melody／data-toji のキー）。
+     おしベル: フォルダ内相対パス＋ファイルサイズ（同名衝突回避）。
+     どこベル取込の範囲指定つきは曲名＋範囲も含める。
+     フォルダを選び直しても同じファイルなら同じキーに当たる。 */
+  function identityFor(kind, patternKey) {
+    var core = window.__v17Core;
+    var entry = null;
+    if (core) {
+      var map = kind === "melody" ? core.patterns() : core.tojiPatterns();
+      entry = map ? map[patternKey] : null;
+    }
+    if (!patternKey || patternKey === "__empty" || patternKey === "none" || !entry) {
+      return { kind: kind, patternKey: patternKey || null, entry: entry, storeKey: null,
+               name: entry ? entry.name : (kind === "melody" ? "曲が選択されていません" : "放送なし") };
+    }
+    var storeKey;
+    if (isOshbell && (entry.fileName || entry.rel)) {
+      storeKey = kind + ":file:" + (entry.rel || entry.fileName) + "|" +
+        (entry.fileSize == null ? "" : entry.fileSize);
+      if (entry.start || entry.end != null) {
+        storeKey += "|" + entry.name + "|" + (entry.start || 0) + "|" + (entry.end == null ? "" : entry.end);
+      }
+    } else if (isOshbell) {
+      storeKey = kind + ":name:" + (entry.group || "") + "/" + entry.name;
+    } else {
+      storeKey = kind + ":" + patternKey;
+    }
+    return { kind: kind, patternKey: patternKey, entry: entry, storeKey: storeKey, name: entry.name };
+  }
+  var identity = { melody: identityFor("melody", null), toji: identityFor("toji", null) };
+  function trackSetting(kind) {
+    var id = identity[kind];
+    if (!id || !id.storeKey) return null;
+    return tracks[id.storeKey] || null;
+  }
+  function trackValue(kind, field, dflt) {
+    var t = trackSetting(kind);
+    return t && isFinite(t[field]) ? t[field] : dflt;
+  }
+
+  /* コア側フック: 曲ごと音量（代替経路・要素直結時の音量計算用） */
+  window.__v17TrackVol = function (kind) {
+    return clamp(trackValue(kind, "vol", 100), 0, 200) / 100;
+  };
+  /* コア側フック: ループ位置上書き（メロディのみ） */
+  window.__v17LoopOverride = function (kind) {
+    if (kind !== "melody") return null;
+    var t = trackSetting("melody");
+    if (!t) return null;
+    var s = isFinite(t.loopStartMs) ? t.loopStartMs : null;
+    var e = isFinite(t.loopEndMs) ? t.loopEndMs : null;
+    if (s == null && e == null) return null;
+    return { startMs: s, endMs: e };
+  };
+  /* 音声グラフ側へ曲ごと音量・EQを反映（グラフ生成時にもコアから呼ばれる） */
+  function applyTrackNodes() {
+    var g = window.__v17Track;
+    if (!g || !g.ctx) return;
+    ["melody", "toji"].forEach(function (kind) {
+      var ch = g[kind];
+      if (!ch) return;
+      var now = g.ctx.currentTime;
+      try {
+        ch.gain.gain.setTargetAtTime(clamp(trackValue(kind, "vol", 100), 0, 200) / 100, now, 0.03);
+        ch.low.gain.setTargetAtTime(clamp(trackValue(kind, "low", 0), -12, 12), now, 0.03);
+        ch.high.gain.setTargetAtTime(clamp(trackValue(kind, "high", 0), -12, 12), now, 0.03);
+      } catch (e) {}
+    });
+  }
+  window.__v17ApplyTrackNodes = applyTrackNodes;
+
+  /* ---------- スタイル ---------- */
+  var style = document.createElement("style");
+  style.textContent = [
+    "#v17Details,#v17GamepadDetails{margin:6px 0;border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:6px 10px;box-sizing:border-box;max-width:100%}",
+    "#v17Details summary,#v17GamepadDetails summary{cursor:pointer;font-weight:800;padding:4px 0}",
+    "#v17Details h4,#v17GamepadDetails h4{margin:14px 0 6px;font-size:14px}",
+    ".v17-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}",
+    ".v17-cap{flex:0 1 190px;font-weight:700;font-size:13.5px;min-width:0}",
+    ".v17-row input[type=range]{flex:1 1 140px;min-width:0}",
+    ".v17-num{width:84px;flex:none}",
+    ".v17-val{font-weight:800;font-variant-numeric:tabular-nums;min-width:4.2em}",
+    ".v17-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}",
+    ".v17-li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}",
+    ".v17-li .nm{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}",
+    "#v17Wave{width:100%;height:96px;display:block;background:#26251f;border-radius:8px;touch-action:none;box-sizing:border-box}",
+    "#v17AbBtn[aria-pressed=true]{background:#8e2f26;color:#fff}",
+    ".v17-state{font-weight:800}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  /* ---------- UI構築（音まわり） ---------- */
+  var fxDetail = $("fxDetailDetails");
+  var anchorRow = fxDetail && fxDetail.closest ? fxDetail.closest(".row") : null;
+  var abRow = document.createElement("div");
+  abRow.className = "row";
+  abRow.id = "v17AbRow";
+  abRow.innerHTML =
+    '<span class="cap" aria-hidden="true"></span>' +
+    '<div class="ext-row" style="flex:1 1 320px;min-width:0">' +
+    '<button type="button" class="ext-btn" id="v17AbBtn" aria-pressed="false">A/B比較：エフェクトON（通常）</button>' +
+    '<span class="ext-note v17-state" id="v17AbState" role="status">再生中でもワンタップでエフェクト有無を切り替えます</span>' +
+    '</div>';
+  var details = document.createElement("details");
+  details.className = "degrade-custom";
+  details.id = "v17Details";
+  details.innerHTML =
+    '<summary>Ver 1.7 音まわり（曲ごと音量・EQ／フェード／ループ位置／重なり／プリセット）</summary>' +
+
+    '<h4>曲ごとの音量・EQ</h4>' +
+    '<div class="v17-row"><span class="v17-cap">対象</span>' +
+    '<select class="ext-select" id="v17TrackKind" aria-label="曲ごと設定の対象"><option value="melody">メロディ</option><option value="toji">放送</option></select>' +
+    '<span class="ext-note" id="v17TrackName" role="status"></span></div>' +
+    '<div class="v17-row"><span class="v17-cap">この曲の音量</span>' +
+    '<input type="range" id="v17TrackVol" min="0" max="200" step="1" value="100" aria-label="この曲の音量（パーセント）">' +
+    '<span class="v17-val" id="v17TrackVolVal">100%</span></div>' +
+    '<div class="v17-row"><span class="v17-cap">低音（ローシェルフ 200Hz）</span>' +
+    '<input type="range" id="v17TrackLow" min="-12" max="12" step="0.5" value="0" aria-label="この曲の低音（dB）">' +
+    '<span class="v17-val" id="v17TrackLowVal">0dB</span></div>' +
+    '<div class="v17-row"><span class="v17-cap">高音（ハイシェルフ 4kHz）</span>' +
+    '<input type="range" id="v17TrackHigh" min="-12" max="12" step="0.5" value="0" aria-label="この曲の高音（dB）">' +
+    '<span class="v17-val" id="v17TrackHighVal">0dB</span></div>' +
+    '<div class="v17-row"><button type="button" class="ext-btn" id="v17TrackReset">この曲の設定をリセット</button>' +
+    '<button type="button" class="ext-btn" id="v17TrackResetAll">保存済みを全て削除</button></div>' +
+    '<p class="ext-note">選曲するたびに自動で適用されます。音量差補正と併用した場合は両方効きます（曲ごと音量×音量差補正の掛け算です。どちらかが優先されることはありません）。曲ごと設定はQR／設定コード共有・駅設定プリセットには含まれません。</p>' +
+    '<div class="v17-list" id="v17TrackList"></div>' +
+
+    '<h4>ループ開始・終了位置（選択中のメロディ）</h4>' +
+    '<canvas id="v17Wave" width="720" height="96" aria-label="選択中メロディの波形とループ範囲"></canvas>' +
+    '<div class="v17-row"><span class="v17-cap">開始位置</span>' +
+    '<input type="number" class="ext-input num v17-num" id="v17LoopStartMs" min="0" step="1" inputmode="numeric" aria-label="ループ開始位置（ミリ秒）"><span class="ext-note">ms</span>' +
+    '<span class="v17-cap" style="flex-basis:auto">終了位置</span>' +
+    '<input type="number" class="ext-input num v17-num" id="v17LoopEndMs" min="0" step="1" inputmode="numeric" aria-label="ループ終了位置（ミリ秒）"><span class="ext-note">ms</span>' +
+    '<button type="button" class="ext-btn" id="v17LoopReset">ループ位置をリセット</button></div>' +
+    '<p class="ext-note" id="v17LoopNote">波形の橙色の取っ手をドラッグするか、ミリ秒を直接入力してください。ループ再生と1コーラス判定の両方に反映され、曲ごとに保存されます。終了位置は曲の終わり（1コーラスの区切り）として扱われます。</p>' +
+
+    '<h4>フェードイン／アウト・放送の重なり</h4>' +
+    '<div class="v17-row"><span class="v17-cap">フェードイン（ON時の立ち上がり）</span>' +
+    '<input type="range" id="v17FadeIn" min="0" max="5" step="0.1" value="0" aria-label="フェードインの長さ（秒）">' +
+    '<span class="v17-val" id="v17FadeInVal">0.0秒</span></div>' +
+    '<div class="v17-row"><span class="v17-cap">フェードアウト（OFF時・1コーラス終了時）</span>' +
+    '<input type="range" id="v17FadeOut" min="0" max="5" step="0.1" value="0" aria-label="フェードアウトの長さ（秒）">' +
+    '<span class="v17-val" id="v17FadeOutVal">0.0秒</span></div>' +
+    '<div class="v17-row"><span class="v17-cap">放送の重なり（メロディ終了の何秒前から放送開始）</span>' +
+    '<input type="range" id="v17Overlap" min="0" max="10" step="0.1" value="0" aria-label="放送の重なり開始タイミング（秒）">' +
+    '<span class="v17-val" id="v17OverlapVal">0.0秒</span></div>' +
+    '<p class="ext-note">初期値はすべて0秒（従来どおり）。重なりは、1コーラス終了・長野タイプ完奏・西荻窪式の継続終了では放送開始を前倒しし、通常方式のOFFでは放送をすぐ開始してメロディを重なり秒だけ残します（このとき無音の長さは挟みません）。立川式・新幹線方式・新前橋式はもともと放送が被るため対象外です。ダッキングとも併用できます。</p>' +
+
+    '<h4>エフェクトプリセット（自作保存）</h4>' +
+    '<div class="v17-row"><input type="text" class="ext-input" id="v17FxPresetName" placeholder="プリセット名（例：地下駅・強め）" style="flex:1 1 180px;min-width:0" aria-label="エフェクトプリセット名">' +
+    '<button type="button" class="ext-btn" id="v17FxPresetSave">現在のエフェクトを保存</button></div>' +
+    '<div class="v17-list" id="v17FxPresetList"></div>' +
+    '<p class="ext-note">劣化（カスタム詳細含む）・残響／反響／定位・リバーブ残響時間／部屋サイズ・自動パン・ダッキング量とON/OFF・操作音量・空白（無音の長さ）・ピッチ・通信シミュレーションを名前付きで保存します。曲・放送・音量・速度・扱い方式は変わりません。</p>';
+  if (anchorRow && anchorRow.parentNode) {
+    anchorRow.parentNode.insertBefore(abRow, anchorRow.nextSibling);
+    anchorRow.parentNode.insertBefore(details, abRow.nextSibling);
+  } else {
+    var extPanel = $("extPanel");
+    if (extPanel) { extPanel.appendChild(abRow); extPanel.appendChild(details); }
+  }
+
+  /* ---------- 曲ごと設定 UI ---------- */
+  var trackKindSel = $("v17TrackKind");
+  function uiKind() { return trackKindSel && trackKindSel.value === "toji" ? "toji" : "melody"; }
+  function fmtDb(v) { return (v > 0 ? "+" : "") + (Math.round(v * 10) / 10) + "dB"; }
+  function refreshTrackUI() {
+    var kind = uiKind();
+    var id = identity[kind];
+    var nameEl = $("v17TrackName");
+    if (nameEl) nameEl.textContent = (kind === "melody" ? "メロディ：" : "放送：") + (id ? id.name : "—") +
+      (id && id.storeKey && tracks[id.storeKey] ? "（保存済み設定あり）" : "");
+    var vol = clamp(trackValue(kind, "vol", 100), 0, 200);
+    var low = clamp(trackValue(kind, "low", 0), -12, 12);
+    var high = clamp(trackValue(kind, "high", 0), -12, 12);
+    if ($("v17TrackVol")) $("v17TrackVol").value = String(vol);
+    if ($("v17TrackVolVal")) $("v17TrackVolVal").textContent = Math.round(vol) + "%";
+    if ($("v17TrackLow")) $("v17TrackLow").value = String(low);
+    if ($("v17TrackLowVal")) $("v17TrackLowVal").textContent = fmtDb(low);
+    if ($("v17TrackHigh")) $("v17TrackHigh").value = String(high);
+    if ($("v17TrackHighVal")) $("v17TrackHighVal").textContent = fmtDb(high);
+    renderTrackList();
+    refreshLoopUI();
+  }
+  function renderTrackList() {
+    var list = $("v17TrackList");
+    if (!list) return;
+    list.innerHTML = "";
+    var keys = Object.keys(tracks);
+    if (!keys.length) {
+      var s = document.createElement("span");
+      s.className = "ext-note"; s.textContent = "保存済みの曲ごと設定はありません。";
+      list.appendChild(s);
+      return;
+    }
+    keys.sort(function (a, b) {
+      return String(tracks[a].name || a).localeCompare(String(tracks[b].name || b), "ja");
+    });
+    keys.forEach(function (k) {
+      var t = tracks[k];
+      var row = document.createElement("div");
+      row.className = "v17-li";
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      var parts = [];
+      if (isFinite(t.vol)) parts.push("音量" + Math.round(t.vol) + "%");
+      if (isFinite(t.low) && t.low) parts.push("低音" + fmtDb(t.low));
+      if (isFinite(t.high) && t.high) parts.push("高音" + fmtDb(t.high));
+      if (isFinite(t.loopStartMs) || isFinite(t.loopEndMs)) {
+        parts.push("ループ" + (isFinite(t.loopStartMs) ? Math.round(t.loopStartMs) : "—") +
+          "〜" + (isFinite(t.loopEndMs) ? Math.round(t.loopEndMs) : "—") + "ms");
+      }
+      nm.textContent = (t.kind === "toji" ? "放送：" : "メロディ：") + (t.name || k) +
+        (parts.length ? "（" + parts.join("・") + "）" : "");
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "ext-mini"; del.textContent = "削除";
+      del.addEventListener("click", function () {
+        delete tracks[k]; saveTracks(); applyTrackNodes(); refreshTrackUI(); drawWave();
+      });
+      row.appendChild(nm); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  function ensureTrack(kind) {
+    var id = identity[kind];
+    if (!id || !id.storeKey) return null;
+    if (!tracks[id.storeKey]) {
+      tracks[id.storeKey] = { kind: kind, name: id.name, vol: 100, low: 0, high: 0 };
+    }
+    tracks[id.storeKey].name = id.name;
+    tracks[id.storeKey].kind = kind;
+    return tracks[id.storeKey];
+  }
+  function bindTrackSlider(id, field, lo, hi) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      var kind = uiKind();
+      var t = ensureTrack(kind);
+      if (!t) return;
+      t[field] = clamp(el.value, lo, hi);
+      saveTracks();
+      applyTrackNodes();
+      /* グラフ未生成・代替経路の要素音量へも反映する */
+      var volEl = $("vol");
+      if (volEl) volEl.dispatchEvent(new Event("input", { bubbles: true }));
+      refreshTrackUI();
+    });
+  }
+  bindTrackSlider("v17TrackVol", "vol", 0, 200);
+  bindTrackSlider("v17TrackLow", "low", -12, 12);
+  bindTrackSlider("v17TrackHigh", "high", -12, 12);
+  if (trackKindSel) trackKindSel.addEventListener("change", refreshTrackUI);
+  if ($("v17TrackReset")) $("v17TrackReset").addEventListener("click", function () {
+    var id = identity[uiKind()];
+    if (id && id.storeKey) delete tracks[id.storeKey];
+    saveTracks(); applyTrackNodes(); refreshTrackUI(); drawWave();
+  });
+  if ($("v17TrackResetAll")) $("v17TrackResetAll").addEventListener("click", function () {
+    tracks = {}; saveTracks(); applyTrackNodes(); refreshTrackUI(); drawWave();
+  });
+
+  /* ---------- ループ位置・波形 ---------- */
+  var waveCanvas = $("v17Wave");
+  var waveCache = {};   /* src -> {peaks:[], duration} */
+  var waveOrder = [];
+  var waveState = { src: null, peaks: null, duration: 0, loading: false, error: false };
+  function melodyDuration() {
+    if (waveState.duration > 0 && waveState.src === (melodyEl && melodyEl.getAttribute("src"))) return waveState.duration;
+    if (melodyEl && isFinite(melodyEl.duration) && melodyEl.duration > 0) return melodyEl.duration;
+    return 0;
+  }
+  function loopDefaults() {
+    var core = window.__v17Core;
+    var startMs = core ? Math.round(core.entryStart() * 1000) : 0;
+    var endSec = core ? core.entryEnd() : null;
+    if (endSec == null) endSec = melodyDuration() || null;
+    return { startMs: startMs, endMs: endSec == null ? null : Math.round(endSec * 1000) };
+  }
+  function loopValues() {
+    var t = trackSetting("melody");
+    var d = loopDefaults();
+    return {
+      startMs: t && isFinite(t.loopStartMs) ? t.loopStartMs : d.startMs,
+      endMs: t && isFinite(t.loopEndMs) ? t.loopEndMs : d.endMs,
+      saved: !!(t && (isFinite(t.loopStartMs) || isFinite(t.loopEndMs)))
+    };
+  }
+  function refreshLoopUI() {
+    var v = loopValues();
+    var sEl = $("v17LoopStartMs"), eEl = $("v17LoopEndMs");
+    if (sEl && document.activeElement !== sEl) sEl.value = String(Math.round(v.startMs));
+    if (eEl && document.activeElement !== eEl) eEl.value = v.endMs == null ? "" : String(Math.round(v.endMs));
+  }
+  function setLoopMs(which, ms) {
+    var t = ensureTrack("melody");
+    if (!t || !isFinite(ms)) return;
+    var durMs = melodyDuration() ? melodyDuration() * 1000 : null;
+    ms = Math.max(0, Math.round(ms));
+    if (durMs) ms = Math.min(ms, Math.round(durMs));
+    var v = loopValues();
+    if (which === "start") {
+      if (v.endMs != null && ms >= v.endMs) ms = Math.max(0, v.endMs - 10);
+      t.loopStartMs = ms;
+      if (!isFinite(t.loopEndMs) && v.endMs != null) t.loopEndMs = Math.round(v.endMs);
+    } else {
+      if (ms <= v.startMs) ms = v.startMs + 10;
+      t.loopEndMs = ms;
+      if (!isFinite(t.loopStartMs)) t.loopStartMs = Math.round(v.startMs);
+    }
+    saveTracks();
+    refreshLoopUI();
+    renderTrackList();
+    drawWave();
+  }
+  ["v17LoopStartMs", "v17LoopEndMs"].forEach(function (id, idx) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      var ms = parseFloat(el.value);
+      if (isFinite(ms)) setLoopMs(idx === 0 ? "start" : "end", ms);
+    });
+    el.addEventListener("change", refreshLoopUI);
+  });
+  if ($("v17LoopReset")) $("v17LoopReset").addEventListener("click", function () {
+    var t = trackSetting("melody");
+    if (t) { delete t.loopStartMs; delete t.loopEndMs; saveTracks(); }
+    refreshLoopUI(); renderTrackList(); drawWave();
+  });
+  function loadWaveform() {
+    if (!details.open) return; /* 重い処理は折りたたみを開いたとき＋選曲時のみ */
+    var src = melodyEl ? melodyEl.getAttribute("src") : null;
+    if (!src) { waveState = { src: null, peaks: null, duration: 0, loading: false, error: false }; drawWave(); return; }
+    if (waveCache[src]) {
+      waveState = { src: src, peaks: waveCache[src].peaks, duration: waveCache[src].duration, loading: false, error: false };
+      refreshLoopUI(); drawWave();
+      return;
+    }
+    if (waveState.loading && waveState.src === src) return;
+    waveState = { src: src, peaks: null, duration: melodyDuration(), loading: true, error: false };
+    drawWave();
+    if (window.location.protocol === "file:" && !/^(blob:|data:)/.test(src)) {
+      /* フォルダ版（file://）では波形取得がブラウザ制限でできないため、数値入力のみ案内する */
+      waveState = { src: src, peaks: null, duration: melodyDuration(), loading: false, error: true };
+      drawWave();
+      return;
+    }
+    fetch(src).then(function (r) {
+      if (!r.ok) throw new Error("fetch");
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!AC) throw new Error("no-offline");
+      var ctx = new AC(1, 1, 44100);
+      return ctx.decodeAudioData(buf);
+    }).then(function (audio) {
+      var bins = 720, peaks = new Array(bins).fill(0);
+      for (var ch = 0; ch < audio.numberOfChannels; ch++) {
+        var d = audio.getChannelData(ch);
+        var per = Math.max(1, Math.floor(d.length / bins));
+        for (var i = 0; i < bins; i++) {
+          var m = 0, base = i * per;
+          for (var j = 0; j < per; j += Math.max(1, Math.floor(per / 64))) {
+            var a = Math.abs(d[base + j] || 0);
+            if (a > m) m = a;
+          }
+          if (m > peaks[i]) peaks[i] = m;
+        }
+      }
+      waveCache[src] = { peaks: peaks, duration: audio.duration };
+      waveOrder.push(src);
+      while (waveOrder.length > 4) delete waveCache[waveOrder.shift()];
+      if (waveState.src === src) {
+        waveState = { src: src, peaks: peaks, duration: audio.duration, loading: false, error: false };
+        refreshLoopUI(); drawWave();
+      }
+    }).catch(function () {
+      if (waveState.src === src) {
+        waveState.loading = false; waveState.error = true;
+        drawWave();
+      }
+    });
+  }
+  function drawWave() {
+    if (!waveCanvas) return;
+    var ctx = waveCanvas.getContext("2d");
+    var W = waveCanvas.width, H = waveCanvas.height;
+    ctx.fillStyle = "#26251f"; ctx.fillRect(0, 0, W, H);
+    var dur = melodyDuration();
+    var v = loopValues();
+    if (waveState.peaks && waveState.src === (melodyEl && melodyEl.getAttribute("src"))) {
+      ctx.fillStyle = "#8fd0ff";
+      var peaks = waveState.peaks;
+      for (var i = 0; i < peaks.length; i++) {
+        var h = Math.max(1, peaks[i] * (H - 16));
+        ctx.fillRect(i * W / peaks.length, (H - h) / 2, Math.max(1, W / peaks.length - 0.5), h);
+      }
+    } else {
+      ctx.fillStyle = "#cfc9b8"; ctx.font = "700 22px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(waveState.loading ? "波形を読み込み中…" :
+        waveState.error ? "波形を取得できませんでした（数値入力は使えます）" :
+        "折りたたみを開くと波形を表示します", W / 2, H / 2 + 8);
+      ctx.textAlign = "left";
+    }
+    if (dur > 0) {
+      var sx = (v.startMs / 1000) / dur * W;
+      var ex = v.endMs == null ? W : (v.endMs / 1000) / dur * W;
+      ctx.fillStyle = "rgba(0,0,0,.45)";
+      ctx.fillRect(0, 0, Math.max(0, sx), H);
+      ctx.fillRect(Math.min(W, ex), 0, Math.max(0, W - ex), H);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(sx - 3, 0, 6, H);
+      ctx.fillRect(ex - 3, 0, 6, H);
+      ctx.font = "700 17px sans-serif";
+      ctx.fillText("開始", Math.min(W - 42, Math.max(2, sx + 6)), 20);
+      ctx.fillText("終了", Math.min(W - 42, Math.max(2, ex - 44)), 20);
+      if (melodyEl && !melodyEl.paused) {
+        var px = melodyEl.currentTime / dur * W;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(px - 1, 0, 2, H);
+      }
+    }
+  }
+  if (waveCanvas) {
+    var dragWhich = null;
+    function waveMsFromEvent(e) {
+      var rect = waveCanvas.getBoundingClientRect();
+      var dur = melodyDuration();
+      if (!dur || !rect.width) return null;
+      var ratio = (e.clientX - rect.left) / rect.width;
+      return clamp(ratio, 0, 1) * dur * 1000;
+    }
+    waveCanvas.addEventListener("pointerdown", function (e) {
+      var ms = waveMsFromEvent(e);
+      if (ms == null) return;
+      var v = loopValues();
+      dragWhich = (v.endMs != null && Math.abs(ms - v.endMs) < Math.abs(ms - v.startMs)) ? "end" : "start";
+      try { waveCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+      setLoopMs(dragWhich, ms);
+      e.preventDefault();
+    });
+    waveCanvas.addEventListener("pointermove", function (e) {
+      if (!dragWhich) return;
+      var ms = waveMsFromEvent(e);
+      if (ms != null) setLoopMs(dragWhich, ms);
+    });
+    ["pointerup", "pointercancel"].forEach(function (ev) {
+      waveCanvas.addEventListener(ev, function () { dragWhich = null; });
+    });
+  }
+  details.addEventListener("toggle", function () {
+    if (details.open) { refreshTrackUI(); loadWaveform(); }
+  });
+  setInterval(function () {
+    if (details.open && melodyEl && !melodyEl.paused) drawWave();
+  }, 250);
+
+  /* ---------- フェード・重なり UI ---------- */
+  function bindSettingSlider(id, valId, field, hi) {
+    var el = $(id);
+    if (!el) return;
+    el.value = String(settings[field]);
+    if ($(valId)) $(valId).textContent = settings[field].toFixed(1) + "秒";
+    el.addEventListener("input", function () {
+      settings[field] = Math.round(clamp(el.value, 0, hi) * 10) / 10;
+      saveSettings();
+      if ($(valId)) $(valId).textContent = settings[field].toFixed(1) + "秒";
+    });
+  }
+  bindSettingSlider("v17FadeIn", "v17FadeInVal", "fadeIn", 5);
+  bindSettingSlider("v17FadeOut", "v17FadeOutVal", "fadeOut", 5);
+  bindSettingSlider("v17Overlap", "v17OverlapVal", "overlap", 10);
+  function refreshSettingUI() {
+    [["v17FadeIn", "v17FadeInVal", "fadeIn"], ["v17FadeOut", "v17FadeOutVal", "fadeOut"],
+     ["v17Overlap", "v17OverlapVal", "overlap"]].forEach(function (t) {
+      if ($(t[0])) $(t[0]).value = String(settings[t[2]]);
+      if ($(t[1])) $(t[1]).textContent = settings[t[2]].toFixed(1) + "秒";
+    });
+  }
+
+  /* ---------- エフェクトプリセット ---------- */
+  var fxPresets = lsLoad(FXPRESETS_KEY, []);
+  if (!Array.isArray(fxPresets)) fxPresets = [];
+  var FX_FIELDS = ["pitch", "gap", "duck", "comm", "degrade", "degradePreset",
+                   "degradeCustom", "fxDetail", "reverb", "echo", "pan"];
+  function renderFxPresets() {
+    var list = $("v17FxPresetList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!fxPresets.length) {
+      var s = document.createElement("span");
+      s.className = "ext-note"; s.textContent = "保存済みのエフェクトプリセットはありません。";
+      list.appendChild(s);
+      return;
+    }
+    fxPresets.forEach(function (p, idx) {
+      var row = document.createElement("div");
+      row.className = "v17-li";
+      var nm = document.createElement("span");
+      nm.className = "nm"; nm.textContent = p.name;
+      var load = document.createElement("button");
+      load.type = "button"; load.className = "ext-mini"; load.textContent = "呼出";
+      load.addEventListener("click", function () { applyFxPreset(p); });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "ext-mini"; del.textContent = "削除";
+      del.addEventListener("click", function () {
+        fxPresets.splice(idx, 1);
+        lsSave(FXPRESETS_KEY, fxPresets);
+        renderFxPresets();
+      });
+      row.appendChild(nm); row.appendChild(load); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  function applyFxPreset(p) {
+    if (!p || !p.state || !window.__simPresetState) return;
+    var current = window.__simPresetState.capture();
+    var merged = Object.assign({}, current, p.state);
+    /* 曲・放送・音量・速度・扱い方式・スイッチ種類は現在のまま */
+    ["melody", "toji", "vol", "speed", "playMode", "chorus", "swType", "boxMaker", "btnMaker", "v17"]
+      .forEach(function (k) { if (k in current) merged[k] = current[k]; else delete merged[k]; });
+    window.__simPresetState.apply(merged);
+  }
+  if ($("v17FxPresetSave")) $("v17FxPresetSave").addEventListener("click", function () {
+    if (!window.__simPresetState) return;
+    var nameEl = $("v17FxPresetName");
+    var name = (nameEl ? nameEl.value : "").replace(/\s+/g, " ").trim();
+    if (!name) name = "エフェクト " + (fxPresets.length + 1);
+    var cap = window.__simPresetState.capture();
+    var state = {};
+    FX_FIELDS.forEach(function (k) { if (k in cap) state[k] = cap[k]; });
+    fxPresets.push({ name: name, state: state, createdAt: Date.now() });
+    lsSave(FXPRESETS_KEY, fxPresets);
+    if (nameEl) nameEl.value = "";
+    renderFxPresets();
+  });
+  renderFxPresets();
+
+  /* ---------- A/B比較（バイパス） ----------
+     劣化・空間系（定位／リバーブ／エコー）・音量差補正・ピッチ・
+     通信シミュレーションをバイパスする。速度・音量・ダッキング・
+     曲ごと音量／EQ・フェードは維持する。経路はドライタップと
+     ウェット側ゲインのクロスフェードで、再生は途切れない。 */
+  var bypass = false;
+  function applyBypass() {
+    var dry = window.__v17FxDry, loud = window.__simLoudGainNode;
+    var ctx = window.__v17Track && window.__v17Track.ctx;
+    if (dry && loud && ctx) {
+      var now = ctx.currentTime;
+      var loudLinear = Math.pow(10, (window.__simLoudness ? window.__simLoudness.getGainDb() : 0) / 20);
+      try {
+        dry.gain.cancelScheduledValues(now);
+        dry.gain.setTargetAtTime(bypass ? 1 : 0, now, 0.03);
+        loud.gain.cancelScheduledValues(now);
+        loud.gain.setTargetAtTime(bypass ? 0 : loudLinear, now, 0.03);
+      } catch (e) {}
+    }
+    if (window.__v17Shifter) {
+      var speed = clamp($("speed") ? $("speed").value : 1, 0.5, 2) || 1;
+      var pitch = clamp($("pitchNum") ? $("pitchNum").value : 0, -12, 12);
+      try {
+        window.__v17Shifter.setFactor(bypass ? 1 / speed : Math.pow(2, pitch / 12) / speed);
+      } catch (e) {}
+    }
+    if (bypass) {
+      if (window.__v17CommNoiseGain && ctx) {
+        try { window.__v17CommNoiseGain.gain.setTargetAtTime(0, ctx.currentTime, 0.03); } catch (e) {}
+      }
+      if (window.__v17DropoutGain && ctx) {
+        try {
+          window.__v17DropoutGain.gain.cancelScheduledValues(ctx.currentTime);
+          window.__v17DropoutGain.gain.setTargetAtTime(1, ctx.currentTime, 0.01);
+        } catch (e) {}
+      }
+    } else if (window.__simFxDetail && window.__simFxDetail.applyComm) {
+      window.__simFxDetail.applyComm();
+    }
+    var btn = $("v17AbBtn"), st = $("v17AbState");
+    if (btn) {
+      btn.setAttribute("aria-pressed", bypass ? "true" : "false");
+      btn.textContent = bypass ? "A/B比較：バイパス中（エフェクトOFF）" : "A/B比較：エフェクトON（通常）";
+    }
+    if (st) st.textContent = bypass
+      ? "バイパス中です。もう一度押すとエフェクトに戻ります"
+      : "再生中でもワンタップでエフェクト有無を切り替えます";
+  }
+  window.__v17ApplyBypass = applyBypass;
+  if ($("v17AbBtn")) $("v17AbBtn").addEventListener("click", function () {
+    bypass = !bypass;
+    applyBypass();
+  });
+
+  /* ---------- 選曲追随 ---------- */
+  function refreshIdentity() {
+    var core = window.__v17Core;
+    if (!core) return;
+    var st = core.state();
+    var changed = false;
+    [["melody", st.currentPattern], ["toji", st.currentToji]].forEach(function (pair) {
+      var next = identityFor(pair[0], pair[1]);
+      if (!identity[pair[0]] || identity[pair[0]].storeKey !== next.storeKey ||
+          identity[pair[0]].patternKey !== next.patternKey) {
+        identity[pair[0]] = next;
+        changed = true;
+      }
+    });
+    if (changed) {
+      applyTrackNodes();
+      refreshTrackUI();
+      loadWaveform();
+    }
+  }
+  /* 選曲クリックはコア側ハンドラより先に同一性を更新する
+     （無音0秒の即時再生でもループ位置・曲ごと設定が当たるように） */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var btn = t && t.closest ? t.closest("button[data-melody],button[data-toji]") : null;
+    if (btn) {
+      if (btn.hasAttribute("data-melody")) {
+        identity.melody = identityFor("melody", btn.getAttribute("data-melody"));
+        if (window.__v17Core) window.__v17Core.cancelTail();
+      } else {
+        identity.toji = identityFor("toji", btn.getAttribute("data-toji"));
+      }
+      applyTrackNodes();
+      setTimeout(function () { refreshIdentity(); refreshTrackUI(); loadWaveform(); }, 0);
+    }
+  }, true);
+  setInterval(function () {
+    refreshIdentity();
+    if (bypass) applyBypass(); /* 音量差補正・通信側の再適用に負けないよう維持 */
+  }, 500);
+  if (melodyEl) melodyEl.addEventListener("loadedmetadata", function () {
+    refreshLoopUI(); drawWave();
+  });
+
+  /* ---------- ゲームパッド／プレゼンクリッカー ----------
+     PWA版の学校用コントローラー入力を土台に、対象番線は
+     実機スイッチ対象番線設定に従う。押下＝ON、離す＝OFF。
+     切断・blur・非表示・pagehide・無効化で安全OFF。
+     クリッカーは外部キー入力（PageDown等）として扱い、
+     キーボード割当と同じキーと重ならないよう注意書きを出す。 */
+  var gpDetails = document.createElement("details");
+  gpDetails.id = "v17GamepadDetails";
+  var btnOptions = "";
+  for (var bi = 0; bi <= 15; bi++) btnOptions += '<option value="' + bi + '">ボタン ' + bi + "</option>";
+  gpDetails.innerHTML =
+    '<summary>ゲームパッド／プレゼンクリッカー（Ver 1.7）</summary>' +
+    '<div class="v17-row"><label class="ext-note" style="font-weight:800">' +
+    '<input type="checkbox" id="v17GpEnabled"> ゲームパッド入力を有効にする</label>' +
+    '<label class="ext-note" for="v17GpButton" style="font-weight:800">使用ボタン</label>' +
+    '<select class="ext-select" id="v17GpButton" aria-label="ゲームパッドで使うボタン番号">' + btnOptions + '</select>' +
+    '<span class="ext-note v17-state" id="v17GpStatus" role="status" aria-live="polite">未接続</span></div>' +
+    '<p class="ext-note" id="v17GpName">コントローラー：—</p>' +
+    '<p class="ext-note">選んだボタンを押している間がON、離すとOFFです。対象番線は「実機スイッチの対象番線」設定に従います。接続後に一度ボタンを押すと認識される場合があります。切断・画面の非表示・ウィンドウのフォーカス外れでは安全のため自動でOFFになります。</p>' +
+    '<div class="v17-row"><label class="ext-note" for="v17ClickerKey" style="font-weight:800">クリッカー用キー</label>' +
+    '<select class="ext-select" id="v17ClickerKey" aria-label="プレゼンクリッカーで使うキー">' +
+    '<option value="">使わない</option><option value="PageDown">PageDown</option>' +
+    '<option value="PageUp">PageUp</option><option value="ArrowRight">→（ArrowRight）</option>' +
+    '<option value="ArrowLeft">←（ArrowLeft）</option></select>' +
+    '<label class="ext-note" for="v17ClickerMode" style="font-weight:800">動作</label>' +
+    '<select class="ext-select" id="v17ClickerMode" aria-label="クリッカーの動作">' +
+    '<option value="momentary">押している間だけON</option>' +
+    '<option value="toggle">押すたびON／OFF切替</option></select></div>' +
+    '<p class="ext-note">多くのプレゼンクリッカーはPageDown／PageUp等のキー入力として届きます。短く押すタイプは「押すたびON／OFF切替」がおすすめです。キーボード割当で同じキーを割り当てていると二重に働くため、どちらか一方にしてください。入力欄・セレクトにフォーカス中は発火しません。</p>';
+  var kbPanel = $("kbPanel");
+  if (kbPanel && kbPanel.parentNode) kbPanel.parentNode.insertBefore(gpDetails, kbPanel.nextSibling);
+  else if (anchorRow && anchorRow.parentNode) anchorRow.parentNode.appendChild(gpDetails);
+
+  var btnOn = $("btnOn"), btnOff = $("btnOff"), targetSel = $("serialTargetSel");
+  var gpDesired = false, clickerDesired = false, appliedTarget = null;
+  var gpConnectedName = "", gpConnectedIndex = null, gpBaselineDone = false, gpLastSignature = "";
+  var gpLastReason = "initial";
+  function externalTarget() {
+    var t = parseInt(targetSel ? targetSel.value : "1", 10);
+    if (!(t >= 1 && t <= 6)) t = 1;
+    if (t > 1) {
+      var mp = window.__simMultiPlatform;
+      var count = mp && typeof mp.count === "function" ? mp.count() : 1;
+      if (t > count) t = 1;
+    }
+    return t;
+  }
+  function currentOn(n) {
+    if (n === 1) return !!(btnOn && btnOn.getAttribute("aria-pressed") === "true");
+    var mp = window.__simMultiPlatform;
+    if (!mp || typeof mp.state !== "function") return false;
+    var state = mp.state();
+    var platform = state && state.platforms ? state.platforms[String(n)] : null;
+    return !!(platform && platform.on);
+  }
+  function applyTo(n, on) {
+    if (currentOn(n) === !!on) return false;
+    if (n === 1) {
+      window.__simClickKindOverride = on ? "on" : "off";
+      (on ? btnOn : btnOff).click();
+      return true;
+    }
+    var mp = window.__simMultiPlatform;
+    if (!mp) return false;
+    if (on && typeof mp.on === "function") mp.on(n);
+    if (!on && typeof mp.off === "function") mp.off(n);
+    return true;
+  }
+  function desiredOn() { return gpDesired || clickerDesired; }
+  function syncExternal(reason) {
+    gpLastReason = reason || gpLastReason;
+    var target = externalTarget();
+    if (desiredOn()) {
+      if (appliedTarget && appliedTarget !== target) {
+        applyTo(appliedTarget, false);
+        appliedTarget = null;
+      }
+      applyTo(target, true);
+      appliedTarget = target;
+    } else {
+      var offTarget = appliedTarget || target;
+      applyTo(offTarget, false);
+      appliedTarget = null;
+    }
+    renderGpStatus();
+  }
+  function forceExternalOff(reason) {
+    gpDesired = false;
+    clickerDesired = false;
+    syncExternal(reason);
+  }
+  function renderGpStatus() {
+    var statusEl = $("v17GpStatus"), nameEl = $("v17GpName");
+    if (statusEl) {
+      statusEl.textContent = !settings.gamepadEnabled ? "無効" :
+        !gpConnectedName ? "未接続" :
+        gpDesired ? "ON（ボタン " + settings.gamepadButton + " 押下中）" :
+        "接続中／OFF（ボタン " + settings.gamepadButton + "）";
+    }
+    if (nameEl) {
+      var name = gpConnectedName || "—";
+      if (name.length > 72) name = name.slice(0, 69) + "…";
+      nameEl.textContent = "コントローラー：" + name;
+    }
+  }
+  function refreshGpUI() {
+    if ($("v17GpEnabled")) $("v17GpEnabled").checked = settings.gamepadEnabled;
+    if ($("v17GpButton")) $("v17GpButton").value = String(settings.gamepadButton);
+    if ($("v17ClickerKey")) $("v17ClickerKey").value = settings.clickerKey;
+    if ($("v17ClickerMode")) $("v17ClickerMode").value = settings.clickerMode;
+    renderGpStatus();
+  }
+  if ($("v17GpEnabled")) $("v17GpEnabled").addEventListener("change", function () {
+    settings.gamepadEnabled = !!this.checked;
+    saveSettings();
+    if (!settings.gamepadEnabled) { gpDesired = false; syncExternal("gamepad_disabled"); }
+    renderGpStatus();
+  });
+  if ($("v17GpButton")) $("v17GpButton").addEventListener("change", function () {
+    gpDesired = false;
+    syncExternal("gamepad_button_change");
+    settings.gamepadButton = Math.round(clamp(this.value, 0, 15));
+    saveSettings();
+    gpLastSignature = "";
+    gpBaselineDone = false;
+    renderGpStatus();
+  });
+  if ($("v17ClickerKey")) $("v17ClickerKey").addEventListener("change", function () {
+    clickerDesired = false;
+    syncExternal("clicker_key_change");
+    settings.clickerKey = this.value;
+    saveSettings();
+  });
+  if ($("v17ClickerMode")) $("v17ClickerMode").addEventListener("change", function () {
+    clickerDesired = false;
+    syncExternal("clicker_mode_change");
+    settings.clickerMode = this.value === "toggle" ? "toggle" : "momentary";
+    saveSettings();
+  });
+  function gpButtonPressed(buttons) {
+    if (!buttons || settings.gamepadButton >= buttons.length) return false;
+    var b = buttons[settings.gamepadButton];
+    if (typeof b === "boolean") return b;
+    return !!(b && (b.pressed || b.value > 0.5));
+  }
+  function pollGamepads() {
+    if (settings.gamepadEnabled && typeof navigator.getGamepads === "function") {
+      var pads = [];
+      try { pads = navigator.getGamepads() || []; } catch (e) { pads = []; }
+      var pad = null;
+      for (var i = 0; i < pads.length; i++) {
+        if (pads[i] && pads[i].connected !== false && pads[i].buttons) { pad = pads[i]; break; }
+      }
+      if (pad) {
+        var pressed = gpButtonPressed(pad.buttons);
+        var signature = String(pad.index) + "|" + String(pad.id || "") + "|" +
+          settings.gamepadButton + "|" + (pressed ? "1" : "0");
+        if (signature !== gpLastSignature) {
+          gpLastSignature = signature;
+          gpConnectedName = pad.id || "Gamepad";
+          gpConnectedIndex = typeof pad.index === "number" ? pad.index : null;
+          if (!gpBaselineDone) {
+            /* 起動時点で押しっぱなしでも勝手にONしないよう、初回は基準だけ取る */
+            gpBaselineDone = true;
+            gpDesired = false;
+            renderGpStatus();
+          } else if (pressed !== gpDesired) {
+            gpDesired = pressed;
+            syncExternal(pressed ? "gamepad_button_down" : "gamepad_button_up");
+          } else {
+            renderGpStatus();
+          }
+        }
+      } else if (gpConnectedName || gpDesired) {
+        gpLastSignature = "";
+        gpConnectedName = "";
+        gpConnectedIndex = null;
+        gpBaselineDone = false;
+        gpDesired = false;
+        syncExternal("gamepad_disconnected");
+      }
+    }
+    window.requestAnimationFrame(pollGamepads);
+  }
+  window.addEventListener("gamepadconnected", function (e) {
+    var pad = e.gamepad || {};
+    gpLastSignature = "";
+    gpBaselineDone = false;
+    gpConnectedName = pad.id || "Gamepad";
+    gpConnectedIndex = typeof pad.index === "number" ? pad.index : null;
+    renderGpStatus();
+  });
+  window.addEventListener("gamepaddisconnected", function (e) {
+    var pad = e.gamepad || {};
+    if (gpConnectedIndex === null || pad.index === gpConnectedIndex) {
+      gpLastSignature = "";
+      gpConnectedName = "";
+      gpConnectedIndex = null;
+      gpBaselineDone = false;
+      gpDesired = false;
+      syncExternal("gamepad_disconnected");
+    }
+  });
+  window.addEventListener("blur", function () { forceExternalOff("external_blur"); });
+  window.addEventListener("pagehide", function () { forceExternalOff("external_pagehide"); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") forceExternalOff("external_hidden");
+  });
+  function focusGuarded(e) {
+    var t = e.target;
+    if (!t) return false;
+    var tag = (t.tagName || "").toLowerCase();
+    return tag === "input" || tag === "select" || tag === "textarea" || !!t.isContentEditable;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!settings.clickerKey || e.code !== settings.clickerKey) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (focusGuarded(e)) return;
+    e.preventDefault();
+    if (settings.clickerMode === "toggle") {
+      clickerDesired = !clickerDesired;
+      syncExternal(clickerDesired ? "clicker_toggle_on" : "clicker_toggle_off");
+    } else if (!clickerDesired) {
+      clickerDesired = true;
+      syncExternal("clicker_key_down");
+    }
+  });
+  document.addEventListener("keyup", function (e) {
+    if (!settings.clickerKey || e.code !== settings.clickerKey) return;
+    if (settings.clickerMode === "momentary" && clickerDesired) {
+      e.preventDefault();
+      clickerDesired = false;
+      syncExternal("clicker_key_up");
+    }
+  });
+  refreshGpUI();
+  window.requestAnimationFrame(pollGamepads);
+
+  /* ---------- 操作動画テロップ ---------- */
+  window.__v17TelopBroadcast = function () {
+    var core = window.__v17Core;
+    if (!core || !core.state().announcing) return "";
+    var b = document.querySelector("button[data-toji][aria-pressed='true']");
+    return b ? b.textContent.trim() : "";
+  };
+  var recDetails = $("v15RecDetails");
+  if (recDetails) {
+    var telopRow = document.createElement("div");
+    telopRow.className = "ext-row";
+    telopRow.innerHTML =
+      '<label class="ext-note" style="font-weight:800">' +
+      '<input type="checkbox" id="v17TelopToggle"> テロップを入れる（曲名・状態・放送名）</label>' +
+      '<span class="ext-note">録画画面の下部に自動で表示されます（初期ON）</span>';
+    recDetails.appendChild(telopRow);
+    var telopToggle = $("v17TelopToggle");
+    telopToggle.checked = settings.telop;
+    telopToggle.addEventListener("change", function () {
+      settings.telop = !!this.checked;
+      saveSettings();
+    });
+  }
+
+  /* ---------- QR／駅設定プリセット共有（末尾追加・旧形式互換） ----------
+     フェード・重なり・テロップ・ゲームパッド／クリッカー設定のみ。
+     曲ごと設定とエフェクトプリセット自体は共有対象外。 */
+  window.__v17Share = {
+    get: function () {
+      return {
+        fadeIn: settings.fadeIn, fadeOut: settings.fadeOut, overlap: settings.overlap,
+        telop: settings.telop, gamepadEnabled: settings.gamepadEnabled,
+        gamepadButton: settings.gamepadButton, clickerKey: settings.clickerKey,
+        clickerMode: settings.clickerMode
+      };
+    },
+    apply: function (o) {
+      if (!o || typeof o !== "object") return;
+      if (isFinite(o.fadeIn)) settings.fadeIn = Math.round(clamp(o.fadeIn, 0, 5) * 10) / 10;
+      if (isFinite(o.fadeOut)) settings.fadeOut = Math.round(clamp(o.fadeOut, 0, 5) * 10) / 10;
+      if (isFinite(o.overlap)) settings.overlap = Math.round(clamp(o.overlap, 0, 10) * 10) / 10;
+      if (typeof o.telop === "boolean") settings.telop = o.telop;
+      if (typeof o.gamepadEnabled === "boolean") settings.gamepadEnabled = o.gamepadEnabled;
+      if (isFinite(o.gamepadButton)) settings.gamepadButton = Math.round(clamp(o.gamepadButton, 0, 15));
+      if (typeof o.clickerKey === "string") settings.clickerKey = o.clickerKey;
+      if (o.clickerMode === "toggle" || o.clickerMode === "momentary") settings.clickerMode = o.clickerMode;
+      saveSettings();
+      refreshSettingUI();
+      refreshGpUI();
+      var tt = $("v17TelopToggle");
+      if (tt) tt.checked = settings.telop;
+      if (!settings.gamepadEnabled && gpDesired) { gpDesired = false; syncExternal("gamepad_disabled"); }
+    }
+  };
+
+  /* ---------- 初期化・検証用API ---------- */
+  refreshIdentity();
+  refreshTrackUI();
+  applyTrackNodes();
+  applyBypass();
+  window.__v17 = {
+    settings: function () { return Object.assign({}, settings); },
+    tracks: function () { return JSON.parse(JSON.stringify(tracks)); },
+    identity: function () {
+      return {
+        melody: identity.melody && { patternKey: identity.melody.patternKey, storeKey: identity.melody.storeKey, name: identity.melody.name },
+        toji: identity.toji && { patternKey: identity.toji.patternKey, storeKey: identity.toji.storeKey, name: identity.toji.name }
+      };
+    },
+    bypass: function () { return bypass; },
+    setBypass: function (v) { bypass = !!v; applyBypass(); },
+    gamepadState: function () {
+      return {
+        enabled: settings.gamepadEnabled, button: settings.gamepadButton,
+        gpDesired: gpDesired, clickerDesired: clickerDesired, desired: desiredOn(),
+        target: externalTarget(), appliedTarget: appliedTarget,
+        connectedName: gpConnectedName, reason: gpLastReason
+      };
+    },
+    refreshIdentity: refreshIdentity,
+    drawWave: drawWave,
+    loadWaveform: loadWaveform,
+    fxPresets: function () { return JSON.parse(JSON.stringify(fxPresets)); },
+    resetV17Settings: function () {
+      settings = { fadeIn: 0, fadeOut: 0, overlap: 0, telop: true,
+                   gamepadEnabled: true, gamepadButton: 0, clickerKey: "", clickerMode: "momentary" };
+      saveSettings();
+      refreshSettingUI();
+      refreshGpUI();
+      var tt = $("v17TelopToggle");
+      if (tt) tt.checked = true;
+      window.__v17TelopEnabled = true;
+      if (gpDesired || clickerDesired) { gpDesired = false; clickerDesired = false; syncExternal("reset"); }
+    },
+    clearTracks: function () {
+      tracks = {}; saveTracks(); applyTrackNodes(); refreshTrackUI(); drawWave();
+    },
+    clearFxPresets: function () {
+      fxPresets = []; lsSave(FXPRESETS_KEY, fxPresets); renderFxPresets();
+    }
+  };
+})();
+</script>
+
+  <script>
+  /* Ver1.7 設定リセット：セクションごと＋音まわり全体。誤操作防止に確認を挟む。
+     リセット後は表示と実音が初期値に一致するよう、既存の適用経路を通す */
+  (function () {
+    "use strict";
+    function $(id) { return document.getElementById(id); }
+    function mkBtn(id, label) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ext-btn"; if (id) b.id = id; b.textContent = label;
+      return b;
+    }
+    function addRow(host, btn) {
+      if (!host) return;
+      var row = document.createElement("div");
+      row.className = "v17-row";
+      row.appendChild(btn);
+      host.appendChild(row);
+    }
+    /* 確認は画面内UIで出す（ブラウザ標準の確認ダイアログは埋め込み表示で効かないため）。
+       ボタンの直下に確認文と「実行する／やめる」を出し、実行時のみ action を呼ぶ */
+    function askReset(btn, message, action) {
+      btn.addEventListener("click", function () {
+        var row = btn.parentNode;
+        var old = row && row.nextSibling;
+        if (old && old.className === "v17-row v17-confirm") { old.parentNode.removeChild(old); return; }
+        var box = document.createElement("div");
+        box.className = "v17-row v17-confirm";
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", "リセットの確認");
+        var msg = document.createElement("span");
+        msg.className = "ext-note";
+        msg.textContent = message;
+        var yes = mkBtn("", "実行する");
+        var no = mkBtn("", "やめる");
+        yes.addEventListener("click", function () {
+          if (box.parentNode) box.parentNode.removeChild(box);
+          action();
+          btn.focus();
+        });
+        no.addEventListener("click", function () {
+          if (box.parentNode) box.parentNode.removeChild(box);
+          btn.focus();
+        });
+        box.appendChild(msg);
+        box.appendChild(yes);
+        box.appendChild(no);
+        if (row && row.parentNode) row.parentNode.insertBefore(box, row.nextSibling);
+        no.focus();
+      });
+    }
+    function resetDegradeCustom() {
+      var b = $("degradeReset");
+      if (b) { b.click(); return; }
+      var pb = document.querySelector("#presetSeg button[data-preset='plain']");
+      if (pb) pb.click();
+    }
+    function resetFxDetail() {
+      if (window.__simFxDetail) window.__simFxDetail.set({
+        duckLevel: 35, opVol: 50, gapMs: 500, reverbDur: 1.8, reverbSize: 50,
+        autoPanOn: false, autoPanRate: 0.25, autoPanWidth: 50
+      });
+    }
+    function resetV17() {
+      if (window.__v17 && window.__v17.resetV17Settings) window.__v17.resetV17Settings();
+      if (window.__v17 && window.__v17.clearTracks) window.__v17.clearTracks();
+    }
+    function resetSpatial() {
+      ["reverbReset", "echoReset", "panReset"].forEach(function (id) {
+        var b = $(id); if (b) b.click();
+      });
+      var comm = $("commToggle");
+      if (comm && comm.getAttribute("aria-checked") === "true") comm.click();
+    }
+    var b1 = mkBtn("v17ResetDegradeCustom", "カスタム詳細を初期値に戻す");
+    askReset(b1, "音質劣化カスタム詳細のつまみを初期値（元の音・劣化0%）に戻しますか？", resetDegradeCustom);
+    addRow($("degradeCustomDetails"), b1);
+
+    var b2 = mkBtn("v17ResetFxDetail", "音の詳細設定を初期値に戻す");
+    askReset(b2, "音の詳細設定（ダッキング量35%・操作音量50%・空白500ms・リバーブ残響1.8秒/部屋50・自動パンOFF）を初期値に戻しますか？", resetFxDetail);
+    addRow($("fxDetailDetails"), b2);
+
+    var host = $("v17Details");
+    if (host) {
+      var h = document.createElement("h4");
+      h.textContent = "設定リセット";
+      host.appendChild(h);
+      var b3 = mkBtn("v17ResetV17", "Ver 1.7設定を初期値に戻す");
+      askReset(b3, "Ver 1.7設定（フェード・重なり0秒、テロップON、ゲームパッド/クリッカー初期値）と、曲ごと設定（音量・EQ・ループ位置）をすべて初期値に戻しますか？ エフェクトプリセットは消えません。", resetV17);
+      addRow(host, b3);
+      var b4 = mkBtn("v17ResetAll", "音まわり設定をすべて初期値に戻す");
+      askReset(b4, "音まわり設定をすべて初期値に戻しますか？ 対象：音質劣化カスタム詳細、音の詳細設定、残響・反響・定位、通信シミュレーション、Ver 1.7設定、曲ごと設定、自作エフェクトプリセット（全削除）。曲・放送の選択や音量・速度は変わりません。", function () {
+        resetDegradeCustom();
+        resetFxDetail();
+        resetSpatial();
+        resetV17();
+        if (window.__v17 && window.__v17.clearFxPresets) window.__v17.clearFxPresets();
+        if (window.__v17 && window.__v17.setBypass) window.__v17.setBypass(false);
+      });
+      addRow(host, b4);
+      var note = document.createElement("p");
+      note.className = "ext-note";
+      note.textContent = "各セクション（カスタム詳細／音の詳細設定）にも個別リセットがあります。曲ごと設定は一覧から個別削除もできます。";
+      host.appendChild(note);
+    }
+    window.__v17Reset = { degradeCustom: resetDegradeCustom, fxDetail: resetFxDetail, v17: resetV17 };
+  })();
+</script>
+</body>
 </html>
