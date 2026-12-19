@@ -1914,7 +1914,7 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7</span>
+            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7.1</span>
           </div>
           <div class="row">
             <span class="cap" id="capSearch">検索</span>
@@ -2427,7 +2427,7 @@
             <p class="mic-status" id="diaStatus" role="status">指定した時刻に、下のシーケンス設定どおりの流れを自動で実行します。</p>
             <p class="ext-note">流れは会社や駅の運用に合わせて組み替えられます：各ステップの有効／無効、ベル停止条件（秒数／コーラス数）、放送のタイミング（ベル停止と同時／停止の○秒後／ドア閉の後）、各間隔（秒）を設定でき、名前を付けてプリセット保存できます（設定・プリセット・表示状態はこのブラウザに保存されます）。ドア閉は既存のドアスイッチパネルの「閉」と同じ操作で、選択中のドア音源で鳴ります。ホームドア閉は、ドア開閉連動がONでドア閉ステップも有効なときは連動側に任せて重ねて鳴らしません。扱い方式によっては、ベル停止は選択中の方式の止まり方になります。シャッフルがONのときは、発車ベルONのタイミングでシャッフル抽選が走り、その選曲で鳴ります（再生は1回だけです）。シナリオモード中はダイヤ発車を使えません（予約・実行は自動で取り消されます）。発車合図ステップは、通常モードでは合図の発出（時刻の記録・表示）として動作します。従来型＋箱メーカーが光波／旭電通のときは、シーケンス実行時にレピーターが自動で「進行」に切り替わります（発車ベルONの直前と発車合図の到達時。予約だけでは切り替わりません）。設定とプリセットは「書き出し」でJSONファイルに保存でき、「読み込み」で取り込めます（通常版とも相互に読み込みできます）。</p>
           </section>
-          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7 / build 2026-12-18</p>
+          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7.1 / build 2026-12-19</p>
         </section>
 
         <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.6対応版）をご覧ください。</p>
@@ -15321,7 +15321,7 @@ var V15QR = (function () {
     '<select class="ext-select" id="v17GpButton" aria-label="ゲームパッドで使うボタン番号">' + btnOptions + '</select>' +
     '<span class="ext-note v17-state" id="v17GpStatus" role="status" aria-live="polite">未接続</span></div>' +
     '<p class="ext-note" id="v17GpName">コントローラー：—</p>' +
-    '<p class="ext-note">選んだボタンを押している間がON、離すとOFFです。対象番線は「実機スイッチの対象番線」設定に従います。接続後に一度ボタンを押すと認識される場合があります。切断・画面の非表示・ウィンドウのフォーカス外れでは安全のため自動でOFFになります。</p>' +
+    '<p class="ext-note">選んだボタンを押している間がON、離すとOFFです。対象番線は「実機スイッチの対象番線」設定に従います。接続後に一度ボタンを押すと認識される場合があります。切断・画面の非表示・ウィンドウのフォーカス外れでは、ゲームパッド／クリッカーでONにした分だけ安全のため自動でOFFになります（通常のスイッチで鳴らしているメロディは止まりません）。</p>' +
     '<div class="v17-row"><label class="ext-note" for="v17ClickerKey" style="font-weight:800">クリッカー用キー</label>' +
     '<select class="ext-select" id="v17ClickerKey" aria-label="プレゼンクリッカーで使うキー">' +
     '<option value="">使わない</option><option value="PageDown">PageDown</option>' +
@@ -15382,9 +15382,10 @@ var V15QR = (function () {
       }
       applyTo(target, true);
       appliedTarget = target;
-    } else {
-      var offTarget = appliedTarget || target;
-      applyTo(offTarget, false);
+    } else if (appliedTarget) {
+      /* 外部入力でONにした分だけOFFする。通常スイッチ等で鳴らしている
+         メロディを、タブ移動・フォーカス外れで消さないためのガード */
+      applyTo(appliedTarget, false);
       appliedTarget = null;
     }
     renderGpStatus();
