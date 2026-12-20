@@ -1915,7 +1915,7 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7.1</span>
+            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7.2</span>
           </div>
           <div class="row">
             <span class="cap" id="capSearch">検索</span>
@@ -2428,10 +2428,10 @@
             <p class="mic-status" id="diaStatus" role="status">指定した時刻に、下のシーケンス設定どおりの流れを自動で実行します。</p>
             <p class="ext-note">流れは会社や駅の運用に合わせて組み替えられます：各ステップの有効／無効、ベル停止条件（秒数／コーラス数）、放送のタイミング（ベル停止と同時／停止の○秒後／ドア閉の後）、各間隔（秒）を設定でき、名前を付けてプリセット保存できます（設定・プリセット・表示状態はこのブラウザに保存されます）。ドア閉は既存のドアスイッチパネルの「閉」と同じ操作で、選択中のドア音源で鳴ります。ホームドア閉は、ドア開閉連動がONでドア閉ステップも有効なときは連動側に任せて重ねて鳴らしません。扱い方式によっては、ベル停止は選択中の方式の止まり方になります。シャッフルがONのときは、発車ベルONのタイミングでシャッフル抽選が走り、その選曲で鳴ります（再生は1回だけです）。シナリオモード中はダイヤ発車を使えません（予約・実行は自動で取り消されます）。発車合図ステップは、通常モードでは合図の発出（時刻の記録・表示）として動作します。従来型＋箱メーカーが光波／旭電通のときは、シーケンス実行時にレピーターが自動で「進行」に切り替わります（発車ベルONの直前と発車合図の到達時。予約だけでは切り替わりません）。設定とプリセットは「書き出し」でJSONファイルに保存でき、「読み込み」で取り込めます（通常版とも相互に読み込みできます）。</p>
           </section>
-          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7.1 / build 2026-12-19</p>
+          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7.2 / build 2026-12-20</p>
         </section>
 
-        <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.7.1対応版）をご覧ください。</p>
+        <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.7.2対応版）をご覧ください。</p>
       </main>
     </div>
 
@@ -3212,7 +3212,7 @@
         /* 代替経路の範囲指定つき再生の終端見張り（メイン側の範囲ガードの代替）：
            メロディはループ再生中なら範囲先頭へ戻し、それ以外は ended 相当の
            処理へ渡す。放送は範囲終端で ended 相当の処理へ渡して1回で終える */
-        setInterval(function () {
+        function fbRangeGuardTick() {
           if (fbState.melody.active && fbMelody && !fbMelody.paused && entryRanged(melody)) {
             var mEnd = entryEnd(melody);
             if (mEnd != null && fbMelody.currentTime >= mEnd) {
@@ -3231,7 +3231,13 @@
               onFbEnded(toji);
             }
           }
-        }, 25);
+        }
+        setInterval(fbRangeGuardTick, 25);
+        /* タブ移動中はタイマーが間引かれるため、再生中は timeupdate でも
+           同じ見張りを回し、範囲終端を大きく過ぎて無音区間へ入ったり
+           鳴り終わって消えたりしないようにする */
+        if (fbMelody) fbMelody.addEventListener("timeupdate", fbRangeGuardTick);
+        if (fbToji) fbToji.addEventListener("timeupdate", fbRangeGuardTick);
         var tachiTail = false;   /* 立川式：OFF後もメロディが終わりまで流れ続けている状態 */
         var nishiTail = false;   /* 西荻窪式：OFF後、放送を出さずにメロディが終わりまで流れ続けている状態 */
         var shinmaeTail = false; /* 新前橋式：OFF後、現コーラスの末尾まで流れ続けている状態 */
@@ -5894,7 +5900,7 @@
            放送は範囲終端で ended 相当の処理へ渡して1回で終える。
            あわせて、範囲指定つきの間はネイティブループを常時外しておく
            （他の処理が loop を立て直しても範囲再生が崩れないように） */
-        setInterval(function () {
+        function rangeGuardTick() {
           /* 乗降案内型の押し込み中は、「1コーラスのみ」等の設定でループが外されても
              解除されるまで繰り返し再生し続けるよう、ループ再生を維持する
              （範囲指定つき音源は直後の処理が範囲先頭へ戻して繰り返す） */
@@ -5961,7 +5967,13 @@
               toji.dispatchEvent(new Event("ended"));
             }
           }
-        }, 25);
+        }
+        setInterval(rangeGuardTick, 25);
+        /* タブ移動中はタイマーが間引かれるため、再生中は timeupdate でも
+           同じ見張りを回し、範囲終端を大きく過ぎて無音区間へ入ったり
+           鳴り終わって消えたりしないようにする */
+        melody.addEventListener("timeupdate", rangeGuardTick);
+        toji.addEventListener("timeupdate", rangeGuardTick);
 
         /* メロディパターンの切り替え（鳴動中なら新しいパターンで鳴らし直す） */
         function bindMelodyBtn(b) {
@@ -12000,8 +12012,12 @@
             momHeld = true;
             momPlat = plat;
             momCode = e.code;
-            momStarted = true;
-            mp.on(plat);
+            /* 既にONだった分は自分のものにしない（離したときに手動ONを消さない） */
+            var mpState = (typeof mp.state === "function") ? mp.state() : null;
+            var wasOn = !!(mpState && mpState.platforms && mpState.platforms[String(plat)] &&
+              mpState.platforms[String(plat)].on);
+            momStarted = !wasOn;
+            if (!wasOn) mp.on(plat);
             setMsg("キー操作：" + plat + "番線 発車ベル ON（モーメンタリ）");
           } else {
             var nowOn = mp.toggle(plat);
@@ -12053,8 +12069,9 @@
       }
       if (momHeld && momCode === e.code && cfg.mode === "momentary") momentaryOff();
     });
-    /* キーを押したままウィンドウを離れた場合に ON のまま残さない */
-    window.addEventListener("blur", function () { if (momHeld) momentaryOff(); });
+    /* タブ移動・ウィンドウのフォーカス外れではOFFしない（メロディは鳴り続ける）。
+       押したまま移動して離すと keyup が届かずONのまま残る場合があるが、
+       そのときはもう一度押して離すか画面のOFFで止められる */
 
     refresh();
     applyShow();
@@ -15307,7 +15324,8 @@ var V15QR = (function () {
   /* ---------- ゲームパッド／プレゼンクリッカー ----------
      PWA版の学校用コントローラー入力を土台に、対象番線は
      実機スイッチ対象番線設定に従う。押下＝ON、離す＝OFF。
-     切断・blur・非表示・pagehide・無効化で安全OFF。
+     切断・無効化・設定変更では安全OFFするが、タブ移動・blur・非表示・
+     pagehide ではOFFしない（メロディは鳴り続ける）。
      クリッカーは外部キー入力（PageDown等）として扱い、
      キーボード割当と同じキーと重ならないよう注意書きを出す。 */
   var gpDetails = document.createElement("details");
@@ -15322,7 +15340,7 @@ var V15QR = (function () {
     '<select class="ext-select" id="v17GpButton" aria-label="ゲームパッドで使うボタン番号">' + btnOptions + '</select>' +
     '<span class="ext-note v17-state" id="v17GpStatus" role="status" aria-live="polite">未接続</span></div>' +
     '<p class="ext-note" id="v17GpName">コントローラー：—</p>' +
-    '<p class="ext-note">選んだボタンを押している間がON、離すとOFFです。対象番線は「実機スイッチの対象番線」設定に従います。接続後に一度ボタンを押すと認識される場合があります。切断・画面の非表示・ウィンドウのフォーカス外れでは、ゲームパッド／クリッカーでONにした分だけ安全のため自動でOFFになります（通常のスイッチで鳴らしているメロディは止まりません）。</p>' +
+    '<p class="ext-note">選んだボタンを押している間がON、離すとOFFです。対象番線は「実機スイッチの対象番線」設定に従います。接続後に一度ボタンを押すと認識される場合があります。タブ移動・画面の非表示・ウィンドウのフォーカス外れではOFFになりません（メロディは鳴り続けます）。切断・無効化・使用ボタン／キーの変更では、ゲームパッド／クリッカーでONにした分だけ自動でOFFになります。モーメンタリで押したままタブを移動して離した場合など、離したことが伝わらなかったときは、もう一度押して離すか、画面のOFFで止めてください。</p>' +
     '<div class="v17-row"><label class="ext-note" for="v17ClickerKey" style="font-weight:800">クリッカー用キー</label>' +
     '<select class="ext-select" id="v17ClickerKey" aria-label="プレゼンクリッカーで使うキー">' +
     '<option value="">使わない</option><option value="PageDown">PageDown</option>' +
@@ -15339,6 +15357,7 @@ var V15QR = (function () {
 
   var btnOn = $("btnOn"), btnOff = $("btnOff"), targetSel = $("serialTargetSel");
   var gpDesired = false, clickerDesired = false, appliedTarget = null;
+  var applyingExternal = false; /* applyTo 自身のクリックを手動操作と誤認しないための旗 */
   var gpConnectedName = "", gpConnectedIndex = null, gpBaselineDone = false, gpLastSignature = "";
   var gpLastReason = "initial";
   function externalTarget() {
@@ -15361,16 +15380,21 @@ var V15QR = (function () {
   }
   function applyTo(n, on) {
     if (currentOn(n) === !!on) return false;
-    if (n === 1) {
-      window.__simClickKindOverride = on ? "on" : "off";
-      (on ? btnOn : btnOff).click();
+    applyingExternal = true;
+    try {
+      if (n === 1) {
+        window.__simClickKindOverride = on ? "on" : "off";
+        (on ? btnOn : btnOff).click();
+        return true;
+      }
+      var mp = window.__simMultiPlatform;
+      if (!mp) return false;
+      if (on && typeof mp.on === "function") mp.on(n);
+      if (!on && typeof mp.off === "function") mp.off(n);
       return true;
+    } finally {
+      applyingExternal = false;
     }
-    var mp = window.__simMultiPlatform;
-    if (!mp) return false;
-    if (on && typeof mp.on === "function") mp.on(n);
-    if (!on && typeof mp.off === "function") mp.off(n);
-    return true;
   }
   function desiredOn() { return gpDesired || clickerDesired; }
   function syncExternal(reason) {
@@ -15391,11 +15415,19 @@ var V15QR = (function () {
     }
     renderGpStatus();
   }
-  function forceExternalOff(reason) {
-    gpDesired = false;
-    clickerDesired = false;
-    syncExternal(reason);
-  }
+  /* 外部入力でONした後に画面のスイッチ等で手動操作が割り込んだら、
+     そのONの所有権は手動側へ移る。外部入力を離したときに、手動で
+     鳴らし直したメロディまで消してしまわないためのガード */
+  document.addEventListener("click", function (e) {
+    if (applyingExternal || !appliedTarget) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (appliedTarget === 1) {
+      if (t.closest("#btnOn, #btnOff")) appliedTarget = null;
+    } else if (t.closest(".mp-toggle, .mp-swbox")) {
+      appliedTarget = null;
+    }
+  }, true);
   function renderGpStatus() {
     var statusEl = $("v17GpStatus"), nameEl = $("v17GpName");
     if (statusEl) {
@@ -15508,10 +15540,22 @@ var V15QR = (function () {
       syncExternal("gamepad_disconnected");
     }
   });
-  window.addEventListener("blur", function () { forceExternalOff("external_blur"); });
-  window.addEventListener("pagehide", function () { forceExternalOff("external_pagehide"); });
+  /* タブ移動・blur・非表示・pagehide ではOFFしない（メロディは鳴り続ける）。
+     ゲームパッドは戻ってきた時点でポーリングが再開し、離れていれば
+     その時点でOFFに追随する。戻ったときに AudioContext が止められていたら
+     再開だけ試みる（音が消えたままにならないように） */
+  function resumeAudioOnReturn() {
+    var ctx = window.__v17Track && window.__v17Track.ctx;
+    if (ctx && ctx.state === "suspended" && ctx.resume) {
+      try {
+        var p = ctx.resume();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  window.addEventListener("focus", resumeAudioOnReturn);
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") forceExternalOff("external_hidden");
+    if (document.visibilityState === "visible") resumeAudioOnReturn();
   });
   function focusGuarded(e) {
     var t = e.target;
