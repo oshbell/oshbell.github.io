@@ -1915,7 +1915,7 @@
           </div>
           <div class="row">
             <span class="cap" aria-hidden="true"></span>
-            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7.2</span>
+            <span style="font-size:12px;font-weight:400;color:#6d6a5e">Ver 1.7.3</span>
           </div>
           <div class="row">
             <span class="cap" id="capSearch">検索</span>
@@ -2013,7 +2013,8 @@
               <button type="button" data-mode="nishiogikubo" role="radio" aria-checked="false" aria-pressed="false">西荻窪式</button>
               <button type="button" data-mode="shinmaebashi" role="radio" aria-checked="false" aria-pressed="false">新前橋式</button>
               <button type="button" data-mode="nagano" role="radio" aria-checked="false" aria-pressed="false">長野タイプ</button>
-              <button type="button" data-mode="shinkansen" role="radio" aria-checked="false" aria-pressed="false">新幹線方式</button>
+              <button type="button" data-mode="shinkansen7" role="radio" aria-checked="false" aria-pressed="false">新幹線方式</button>
+              <button type="button" data-mode="kahen" role="radio" aria-checked="false" aria-pressed="false">可変方式</button>
             </div>
           </div>
           <div class="row">
@@ -2428,10 +2429,10 @@
             <p class="mic-status" id="diaStatus" role="status">指定した時刻に、下のシーケンス設定どおりの流れを自動で実行します。</p>
             <p class="ext-note">流れは会社や駅の運用に合わせて組み替えられます：各ステップの有効／無効、ベル停止条件（秒数／コーラス数）、放送のタイミング（ベル停止と同時／停止の○秒後／ドア閉の後）、各間隔（秒）を設定でき、名前を付けてプリセット保存できます（設定・プリセット・表示状態はこのブラウザに保存されます）。ドア閉は既存のドアスイッチパネルの「閉」と同じ操作で、選択中のドア音源で鳴ります。ホームドア閉は、ドア開閉連動がONでドア閉ステップも有効なときは連動側に任せて重ねて鳴らしません。扱い方式によっては、ベル停止は選択中の方式の止まり方になります。シャッフルがONのときは、発車ベルONのタイミングでシャッフル抽選が走り、その選曲で鳴ります（再生は1回だけです）。シナリオモード中はダイヤ発車を使えません（予約・実行は自動で取り消されます）。発車合図ステップは、通常モードでは合図の発出（時刻の記録・表示）として動作します。従来型＋箱メーカーが光波／旭電通のときは、シーケンス実行時にレピーターが自動で「進行」に切り替わります（発車ベルONの直前と発車合図の到達時。予約だけでは切り替わりません）。設定とプリセットは「書き出し」でJSONファイルに保存でき、「読み込み」で取り込めます（通常版とも相互に読み込みできます）。</p>
           </section>
-          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7.2 / build 2026-12-20</p>
+          <p style="margin:6px 2px 0;text-align:right;font-size:11px;opacity:.55;">Ver 1.7.3 / build 2026-12-23</p>
         </section>
 
-        <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.7.2対応版）をご覧ください。</p>
+        <p class="hint">詳しい操作方法は、同梱の取扱説明書（おしベル 取扱説明書.pdf／Ver 1.7.3対応版）をご覧ください。</p>
       </main>
     </div>
 
@@ -3246,21 +3247,24 @@
            単一の選択値。方式はパターン連動ではなく、設定の選択ボタン群の状態だけで
            決まる。OFFを押した瞬間に参照するので、再生中の切り替えも次のOFFに反映される。
            normal=通常方式 / tachikawa=立川式 / nishiogikubo=西荻窪式 /
-           shinmaebashi=新前橋式 / nagano=長野タイプ / shinkansen=新幹線方式。
+           shinmaebashi=新前橋式 / nagano=長野タイプ / shinkansen7=新幹線方式（ONの7秒後に放送） /
+           kahen=可変方式（旧・新幹線方式。1回目のOFFで放送を被せ、2回目のOFFで停止）。
+           旧保存値 "shinkansen" は可変方式（kahen）へ移行する（新方式は別IDにして再移行を防ぐ）。
            選択はブラウザに保存する。初回移行：新キーが無い場合は旧キー
-           suitutisimiyureta.shinkansen が "1" なら新幹線方式、それ以外は通常方式
+           suitutisimiyureta.shinkansen が "1" なら可変方式、それ以外は通常方式
            （旧来、立川式トグルは保存されていなかったため移行対象外） */
         var PLAYMODE_KEY = "suitutisimiyureta.playMode";
         var SHINKANSEN_KEY = "suitutisimiyureta.shinkansen"; /* 旧キー（移行判定用） */
         var PLAYMODE_NAMES = {
           normal: "通常方式", tachikawa: "立川式", nishiogikubo: "西荻窪式",
-          shinmaebashi: "新前橋式", nagano: "長野タイプ", shinkansen: "新幹線方式"
+          shinmaebashi: "新前橋式", nagano: "長野タイプ", shinkansen7: "新幹線方式", kahen: "可変方式"
         };
         var playMode = "normal";
         try {
           var savedPlayMode = window.localStorage.getItem(PLAYMODE_KEY);
-          if (savedPlayMode && PLAYMODE_NAMES[savedPlayMode]) playMode = savedPlayMode;
-          else if (window.localStorage.getItem(SHINKANSEN_KEY) === "1") playMode = "shinkansen";
+          if (savedPlayMode === "shinkansen") playMode = "kahen"; /* 旧・新幹線方式→可変方式へ移行 */
+          else if (savedPlayMode && PLAYMODE_NAMES[savedPlayMode]) playMode = savedPlayMode;
+          else if (window.localStorage.getItem(SHINKANSEN_KEY) === "1") playMode = "kahen";
         } catch (e) {}
         /* 新前橋式：1コーラス目の70%で放送を被せたか／コーラス周回の数え上げ */
         var shinmaeFired = false;
@@ -3283,12 +3287,17 @@
         var DUCK_KEY = "suitutisimiyureta.ducking";
         var duckEnabled = false;
         try { duckEnabled = window.localStorage.getItem(DUCK_KEY) === "1"; } catch (e) {}
-        /* 新幹線方式（playMode === "shinkansen")：放送がメロディに被るのがデフォルトの
-           駅・曲向けのモード。メロディ再生中の1回目のOFFではメロディを止めずにループ
-           再生を続けたまま選択中の戸閉放送を被せ、放送が終わってもメロディは流れ続ける。
+        /* 可変方式（playMode === "kahen"、旧・新幹線方式）：放送がメロディに被るのが
+           デフォルトの駅・曲向けのモード。メロディ再生中の1回目のOFFではメロディを止めずに
+           ループ再生を続けたまま選択中の戸閉放送を被せ、放送が終わってもメロディは流れ続ける。
            その状態（shinkansenOverlay）での2回目のOFFで初めてメロディが止まる。
-           他の方式・1コーラスのみより優先される */
-        var shinkansenOverlay = false; /* 1回目のOFFで放送を被せ、メロディが流れ続けている状態 */
+           新幹線方式（playMode === "shinkansen7"）：ONの7秒後に選択中の戸閉放送が自動で
+           被って流れ、メロディはOFFを押すまでループ再生を続ける。OFFでメロディ・放送とも止まる
+           （7秒より前にOFFした場合は放送は流れずに止まる）。
+           どちらも他の方式・1コーラスのみより優先される */
+        var shinkansenOverlay = false; /* 放送を被せ済みで、メロディが流れ続けている状態（可変／新幹線共通） */
+        var shinkansenTimer = null;    /* 新幹線方式：ONの7秒後に放送を被せるタイマー */
+        var shinkansenEndsAt = 0;      /* 新幹線方式：放送開始予定時刻（残り秒数表示用） */
         var promoLock = false; /* 乗降案内型（押し込みタイプ）：押し込まれている間はメロディを繰り返し鳴らし続ける状態 */
         var DUCK_LEVEL_KEY = "suitutisimiyureta.duckLevel";
         var duckLevelPct = 35; /* 重なり中のメロディ音量（%。初期35%＝従来値） */
@@ -4943,7 +4952,29 @@
           updateDetail();
         }
         function isTachikawa() { return playMode === "tachikawa"; }
-        function isShinkansen() { return playMode === "shinkansen"; }
+        function isShinkansen() { return playMode === "shinkansen7"; }
+        function isKahen() { return playMode === "kahen"; }
+        function isOverlayMode() { return isShinkansen() || isKahen(); }
+        /* 新幹線方式：ONの7秒後に戸閉放送を被せる予約／取消 */
+        function cancelShinkansenTimer() {
+          if (shinkansenTimer) { clearTimeout(shinkansenTimer); shinkansenTimer = null; }
+          shinkansenEndsAt = 0;
+        }
+        function scheduleShinkansen() {
+          cancelShinkansenTimer();
+          if (!isShinkansen() || !playing || shinkansenOverlay || !hasToji()) return;
+          shinkansenEndsAt = Date.now() + 7000;
+          shinkansenTimer = setTimeout(function () {
+            shinkansenTimer = null; shinkansenEndsAt = 0;
+            if (!isShinkansen() || !playing || shinkansenOverlay) return;
+            shinkansenOverlay = true;
+            chorusPlaying = false;
+            melody.loop = true;
+            announcing = true;
+            if (toji.paused) { cancelTojiSchedule(); playFromStart(toji); }
+            updateDetail();
+          }, 7000);
+        }
         /* 今回の鳴動が「コーラスの終わりで止まる」扱いかどうか。
            範囲指定つき音源の終端ガード（メイン経路／代替経路）が、範囲先頭へ
            戻して繰り返すか、ended 相当の処理へ渡すかの判定に使う */
@@ -4957,7 +4988,8 @@
           nishiogikubo: "OFFを押してもメロディは止まらず、鳴動中のコーラスが終わるまで流れ続けます。戸閉放送は被らず、メロディが鳴り終わってから「無音の長さ」を空けて流れます（放送で「なし」を選んでいるときはメロディだけで終わります）。継続中にONを押すと、継続を取り消して通常のループ再生に戻ります。設定は保存されます",
           shinmaebashi: "戸閉放送の位置が1コーラス目の後半（コーラス長の70%）に固定された立川式です。OFF操作とは無関係に、1コーラス目の70%の位置で選択中の戸閉放送が1回だけ被って流れます（2コーラス目以降は被りません）。OFFを押すと現コーラスの末尾でメロディが止まり、その際は放送は流れません。この方式では「1コーラスのみ」設定より方式側が優先され、メロディはループ再生として扱います。設定は保存されます",
           nagano: "1回扱いで必ずフルコーラス（1コーラス）流れ切ってから、「無音の長さ」を空けて戸閉放送が流れます。OFFを押してもコーラスの途中では切れません（継続判定が取り消され、現コーラスの終わりで放送へ進みます）。曲中に再度ONを押す（複数扱い）と継続判定が立ち、次のコーラスへ進みます。従来型スイッチのONボタンの長押しや、乗降案内型の押し込み中も継続します。放送の再生中にONを押すと、放送は途切れずに最後まで流れ、その上にメロディが重なります。この方式では「1コーラスのみ」設定より方式側が優先されます。設定は保存されます",
-          shinkansen: "放送がメロディに被るのがデフォルトの駅・曲向け。メロディ再生中にOFFを押してもメロディは止まらず流れ続けたまま、選択中の戸閉放送が被って流れます。放送が終わってもメロディはそのまま流れ続け（ループ再生のまま）、その状態でもう一度OFFを押すとメロディが止まります（2回目のOFFでは放送は流れません）。放送で「なし」を選んでいるときは、OFFで通常通りメロディが止まります。※この方式は、任意のタイミングで放送を被らせたいという要望から生まれた、当シミュレーター独自の作法です。設定は保存されます"
+          shinkansen7: "ONを押してから7秒後に、選択中の戸閉放送が自動でメロディに被って流れます。放送が終わってもメロディはそのまま流れ続け（ループ再生のまま）、OFFを押すとメロディだけが止まり、放送は最後まで流れます。7秒より前にOFFを押した場合は、メロディが止まると同時に戸閉放送が流れ始めます。放送で「なし」を選んでいるときは、OFFで通常通りメロディが止まります。この方式では「1コーラスのみ」設定より方式側が優先されます。設定は保存されます",
+          kahen: "放送がメロディに被るのがデフォルトの駅・曲向け（旧・新幹線方式）。メロディ再生中にOFFを押してもメロディは止まらず流れ続けたまま、選択中の戸閉放送が被って流れます。放送が終わってもメロディはそのまま流れ続け（ループ再生のまま）、その状態でもう一度OFFを押すとメロディが止まります（2回目のOFFでは放送は流れません）。放送で「なし」を選んでいるときは、OFFで通常通りメロディが止まります。※この方式は、任意のタイミングで放送を被らせたいという要望から生まれた、当シミュレーター独自の作法です。設定は保存されます"
         };
         function refreshModeBadge() {
           if (modeBadge) {
@@ -4975,6 +5007,7 @@
            再生中に切り替えた場合も、その時点からの再生・次のOFF動作に反映する
            （方式側のコーラス扱いは「1コーラスのみ」設定より優先される） */
         function setPlayMode(mode) {
+          if (mode === "shinkansen") mode = "kahen"; /* 旧保存値・旧プリセット／共有コードの移行 */
           if (!PLAYMODE_NAMES[mode]) mode = "normal";
           var prev = playMode;
           playMode = mode;
@@ -4985,7 +5018,7 @@
             b.setAttribute("aria-pressed", on ? "true" : "false");
           });
           if (playModeDesc) playModeDesc.textContent = PLAYMODE_DESCS[mode];
-          if (prev === "shinkansen" && mode !== "shinkansen") shinkansenOverlay = false;
+          if (prev !== mode) { cancelShinkansenTimer(); if (prev === "kahen" || prev === "shinkansen7") shinkansenOverlay = false; }
           if (playing) {
             if (mode === "nagano") {
               /* 長野タイプ：今のコーラスから完奏扱いに切り替える */
@@ -4999,11 +5032,13 @@
               chorusPlaying = false;
               melody.loop = true;
               shinmaeFired = false; chorusIndex = 0; lastMelPos = -1;
-            } else if (mode === "shinkansen") {
-              /* 新幹線方式：1コーラスの自動停止より優先してループ再生に戻す */
+            } else if (mode === "shinkansen7" || mode === "kahen") {
+              /* 新幹線方式・可変方式：1コーラスの自動停止より優先してループ再生に戻す。
+                 新幹線方式へ再生中に切り替えた場合は、切替時点から7秒後に放送を被せる */
               naganoRun = false;
               chorusPlaying = false;
               melody.loop = true;
+              if (mode === "shinkansen7") scheduleShinkansen();
             } else {
               naganoRun = false;
               if (!tachiTail && !nishiTail && !shinmaeTail) {
@@ -5033,9 +5068,9 @@
           /* 再生中に切り替えたときもその場で反映する：ONにしたら今鳴っている
              メロディもループを外して1回通しで終わり、選択中の放送へ進む。
              OFFに戻したらループ再生に戻る。立川式・西荻窪式・新前橋式の継続中と、
-             方式側のコーラス扱いが優先される新幹線方式・新前橋式・長野タイプの
+             方式側のコーラス扱いが優先される新幹線方式・可変方式・新前橋式・長野タイプの
              ときはそちらの動作が優先なので触らない */
-          if (playing && !tachiTail && !nishiTail && !shinmaeTail && !isShinkansen() && playMode !== "shinmaebashi" && playMode !== "nagano") {
+          if (playing && !tachiTail && !nishiTail && !shinmaeTail && !isOverlayMode() && playMode !== "shinmaebashi" && playMode !== "nagano") {
             chorusPlaying = chorusEnabled;
             melody.loop = !chorusEnabled;
           }
@@ -5182,8 +5217,11 @@
             statusText.textContent = "立川式：メロディ継続中";
             statusDetail.textContent = (hasToji() ? TOJI_PATTERNS[currentToji].name + " ＋ " : "") + PATTERNS[currentPattern].name + " ・ " + fmt((Date.now() - startedAt) / 1000) + fbNote;
           } else if (shinkansenOverlay && playing) {
-            statusText.textContent = "新幹線方式：メロディ継続中";
-            statusDetail.textContent = (announcing && hasToji() ? TOJI_PATTERNS[currentToji].name + " ＋ " : "") + PATTERNS[currentPattern].name + " ・ " + fmt((Date.now() - startedAt) / 1000) + " ・ もう一度OFFで停止" + fbNote;
+            statusText.textContent = PLAYMODE_NAMES[playMode] + "：メロディ継続中";
+            statusDetail.textContent = (announcing && hasToji() ? TOJI_PATTERNS[currentToji].name + " ＋ " : "") + PATTERNS[currentPattern].name + " ・ " + fmt((Date.now() - startedAt) / 1000) + (isKahen() ? " ・ もう一度OFFで停止" : " ・ OFFでメロディ停止・放送は継続") + fbNote;
+          } else if (isShinkansen() && playing && shinkansenTimer) {
+            statusText.textContent = "新幹線方式：放送まであと " + Math.max(0, (shinkansenEndsAt - Date.now()) / 1000).toFixed(1) + "秒";
+            statusDetail.textContent = PATTERNS[currentPattern].name + " ・ " + fmt((Date.now() - startedAt) / 1000) + fbNote;
           } else if (nishiTail && playing) {
             statusText.textContent = "西荻窪式：メロディ継続中";
             statusDetail.textContent = PATTERNS[currentPattern].name + " ・ " + fmt((Date.now() - startedAt) / 1000) + " ・ 鳴り終わってから放送" + fbNote;
@@ -5566,6 +5604,7 @@
           nishiTail = false;
           shinmaeTail = false;
           shinkansenOverlay = false;
+          cancelShinkansenTimer();
           shinmaeFired = false;
           chorusIndex = 0;
           lastMelPos = -1;
@@ -5574,13 +5613,13 @@
           /* 方式ごとの開始時のコーラス扱い：
              ・長野タイプ：必ず1コーラス完奏する扱いで開始する（ループしない）
              ・新前橋式：方式優先でループ再生として扱う（放送は1コーラス目70%で被る）
-             ・新幹線方式：流れ続けることが目的なので、1コーラスの自動停止より
-               方式を優先してループ再生にする
+             ・新幹線方式・可変方式：流れ続けることが目的なので、1コーラスの自動停止より
+               方式を優先してループ再生にする（新幹線方式はONの7秒後に放送を被せる）
              ・それ以外：1コーラスのみONのときはループを外し、1回通しで鳴らす */
           if (naganoRun) {
             chorusPlaying = false;
             melody.loop = false;
-          } else if (playMode === "shinmaebashi" || isShinkansen()) {
+          } else if (playMode === "shinmaebashi" || isOverlayMode()) {
             chorusPlaying = false;
             melody.loop = true;
           } else {
@@ -5597,6 +5636,7 @@
           /* announcing は wasAnnouncing のまま維持する（打ち返し）。
              放送が「無音待ち」でまだ始まっていない場合も打ち返しとして維持する */
           announcing = wasAnnouncing && (!toji.paused || !!tojiTimer);
+          if (isShinkansen()) scheduleShinkansen(); /* ONの7秒後に戸閉放送を被せる */
           updateDetail();
         }
 
@@ -5615,12 +5655,37 @@
              （立川式で継続扱いにする場合は、下で鳴らし直して終わりまで流す） */
           var restartPending = !!melTimer;
           cancelMelodySchedule();
-          /* 新幹線方式（立川式・1コーラスより優先）：ONのとき、メロディ再生中の
+          /* 新幹線方式：OFFではメロディだけを止め、戸閉放送は止めない。
+             放送が既に被っている場合は最後まで流し続け、7秒より前のOFFでは
+             7秒タイマーを取り消して、その場で戸閉放送を開始する
+             （放送が既に流れ終わっている場合は鳴らし直さない） */
+          if (isShinkansen() && playing) {
+            cancelShinkansenTimer();
+            var shinkansenWasOverlay = shinkansenOverlay;
+            shinkansenOverlay = false;
+            melody.pause();
+            stopFallback(melody);
+            try { melody.currentTime = 0; } catch (e) {}
+            playing = false;
+            chorusPlaying = false;
+            if (hasToji() && !shinkansenWasOverlay && !announcing) {
+              announcing = true;
+              cancelTojiSchedule();
+              playFromStart(toji);
+            }
+            if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+            btnOn.classList.remove("latched");
+            btnOn.setAttribute("aria-pressed", "false");
+            lamp.classList.remove("on");
+            updateDetail();
+            return;
+          }
+          /* 可変方式（旧・新幹線方式。立川式・1コーラスより優先）：メロディ再生中の
              1回目のOFFではメロディを止めず、ループ再生を続けたまま選択中の
              戸閉放送を被せる。放送が終わってもメロディは流れ続け、
              被せ状態（shinkansenOverlay）での2回目のOFFで初めて止まる。
              放送「なし」のときは被せる放送がないので通常通り止める */
-          if (isShinkansen() && playing) {
+          if (isKahen() && playing) {
             if (shinkansenOverlay) {
               /* 2回目のOFF：スイッチを切る操作。放送は流さない。
                  放送がまだ鳴っていれば一緒に止めて、メロディだけが残らないようにする */
@@ -5662,9 +5727,9 @@
               return;
             }
             /* 放送「なし」：被せる放送がないので、下の通常動作でそのまま止める
-               （新幹線方式ON中は立川式も無効なので、通常の停止になる） */
+               （可変方式ON中は立川式も無効なので、通常の停止になる） */
           }
-          if (isTachikawa() && !isShinkansen() && playing) {
+          if (isTachikawa() && playing) {
             tachiTail = true;
             melody.loop = false;
             /* 代替経路で鳴っている場合も、終わりまで流したら止まるよう loop を外す */
@@ -5781,7 +5846,7 @@
            放送「なし」のときは何も鳴らさず停止状態に戻るだけにする */
         melody.addEventListener("ended", function () {
           if (shinkansenOverlay && playing) {
-            /* 新幹線方式の被せ中はループ再生が前提。万一ループが外れて
+            /* 新幹線方式・可変方式の被せ中はループ再生が前提。万一ループが外れて
                鳴り終わってしまった場合も、スイッチが切られるまで鳴らし直す */
             playFromStart(melody);
             return;
@@ -6019,8 +6084,9 @@
             nishiTail = false;
             shinmaeTail = false;
             shinkansenOverlay = false;
+            cancelShinkansenTimer(); /* 選曲切替で旧曲の7秒タイマーは取り消す（新曲開始時に張り直す） */
             chorusPlaying = false;
-            melody.loop = (isShinkansen() || playMode === "shinmaebashi") ? true : (playMode === "nagano" ? false : !chorusEnabled);
+            melody.loop = (isOverlayMode() || playMode === "shinmaebashi") ? true : (playMode === "nagano" ? false : !chorusEnabled);
             melody.src = PATTERNS[key].src;
             melody.load();
             applyVolume();
@@ -6048,6 +6114,7 @@
               /* 放送なし：鳴っている放送があれば止め、無音待ちの放送予約も取り消す（srcは差し替えない） */
               toji.pause();
               cancelTojiSchedule();
+              cancelShinkansenTimer(); /* 新幹線方式の7秒タイマーも取り消す */
               announcing = false;
             } else {
               toji.src = TOJI_PATTERNS[key].src;
@@ -6056,6 +6123,7 @@
               /* 即時再生する場合は、無音待ちの旧予約（tojiTimer）を必ず解除する。
                  解除しないと旧予約が後から発火し、新しい放送が途中で鳴り直す */
               if (announcing) { cancelTojiSchedule(); playFromStart(toji); }
+              else if (isShinkansen() && playing && !shinkansenOverlay && !shinkansenTimer) scheduleShinkansen();
             }
             updateDetail();
           });
@@ -6344,14 +6412,15 @@
                ・新前橋式：現コーラスの末尾で止まる（放送は1コーラス目70%で被せ済み）
                ・長野タイプ：押し込み中はコーラスが終わっても繰り返し継続し、
                  解除すると継続判定が取り消され、現コーラスの終わりで放送へ進む
-               ・新幹線方式：1回目の解除ではメロディを流し続けたまま放送を被せ、
+               ・新幹線方式：ONの7秒後に放送が被り、解除でメロディだけ止まって放送は最後まで流れる
+               ・可変方式：1回目の解除ではメロディを流し続けたまま放送を被せ、
                  止め切るにはもう一度押す（下の被せ状態の分岐が2回目のOFFになる）
                promoLock は stopWithAnnouncement の冒頭で false に戻される */
             stopWithAnnouncement();
             return false;
           }
-          if (shinkansenOverlay) {
-            /* 新幹線方式の被せ状態（押し込みは解除済み・メロディ継続中）での
+          if (isKahen() && shinkansenOverlay) {
+            /* 可変方式の被せ状態（押し込みは解除済み・メロディ継続中）での
                再押下は、2回目のOFFとして扱ってメロディを止め切る */
             stopWithAnnouncement();
             return false;
@@ -7967,7 +8036,7 @@
       if (isFinite(s.gap)) setGap(s.gap);
       if (window.__simSetPlayMode) {
         /* 旧形式（tachi／shinkansen の真偽値）で保存されたプリセットは方式名へ読み替える */
-        window.__simSetPlayMode(s.playMode || (s.shinkansen ? "shinkansen" : s.tachi ? "tachikawa" : "normal"));
+        window.__simSetPlayMode(s.playMode || (s.shinkansen ? "kahen" : s.tachi ? "tachikawa" : "normal"));
       }
       setToggle("chorusToggle", !!s.chorus);
       setToggle("duckToggle", !!s.duck);
@@ -9016,7 +9085,7 @@
 
     /* 乗降案内型（押し込みタイプ）は btnOn を経由しないため、切替関数を包む。
        押し込み開始のときだけ抽選し、解除（停止）は通常通り抽選しない。
-       新幹線方式の被せ状態では btnOn がラッチされたままなので開始扱いにならない */
+       可変方式の被せ状態では btnOn がラッチされたままなので開始扱いにならない */
     if (typeof window.__simPromoToggle === "function") {
       var origPromoToggle = window.__simPromoToggle;
       window.__simPromoToggle = function () {
@@ -14832,7 +14901,7 @@ var V15QR = (function () {
     '<div class="v17-row"><span class="v17-cap">放送の重なり（メロディ終了の何秒前から放送開始）</span>' +
     '<input type="range" id="v17Overlap" min="0" max="10" step="0.1" value="0" aria-label="放送の重なり開始タイミング（秒）">' +
     '<span class="v17-val" id="v17OverlapVal">0.0秒</span></div>' +
-    '<p class="ext-note">初期値はすべて0秒（従来どおり）。重なりは、1コーラス終了・長野タイプ完奏・西荻窪式の継続終了では放送開始を前倒しし、通常方式のOFFでは放送をすぐ開始してメロディを重なり秒だけ残します（このとき無音の長さは挟みません）。立川式・新幹線方式・新前橋式はもともと放送が被るため対象外です。ダッキングとも併用できます。</p>' +
+    '<p class="ext-note">初期値はすべて0秒（従来どおり）。重なりは、1コーラス終了・長野タイプ完奏・西荻窪式の継続終了では放送開始を前倒しし、通常方式のOFFでは放送をすぐ開始してメロディを重なり秒だけ残します（このとき無音の長さは挟みません）。立川式・新幹線方式・可変方式・新前橋式はもともと放送が被るため対象外です。ダッキングとも併用できます。</p>' +
 
     '<h4>エフェクトプリセット（自作保存）</h4>' +
     '<div class="v17-row"><input type="text" class="ext-input" id="v17FxPresetName" placeholder="プリセット名（例：地下駅・強め）" style="flex:1 1 180px;min-width:0" aria-label="エフェクトプリセット名">' +
